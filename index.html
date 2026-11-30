@@ -867,6 +867,8 @@ body.pondmode .sheet{color:var(--ink)}
 .chrow .opts{flex:1}
 #evtpop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;pointer-events:none}
 #evtpop[hidden]{display:none}
+#evtpop.tap{pointer-events:auto;cursor:pointer}
+#evtpop.wcol img{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#1f4d35;padding:2px;box-sizing:border-box;animation:none}
 #evtpop img{display:block;width:min(28vw,180px);height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));animation:evtpop .35s ease-out}
 @keyframes evtpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
@@ -3658,16 +3660,25 @@ function evtShow(){
   if(w){
     /* 等太耐:一直顯示,直到嗰個玩家打牌為止 */
     var k='w'+w.seat+w.key+w.ch;
-    if(el.getAttribute('data-k')!==k){el.setAttribute('data-k',k);el.innerHTML='<img alt="" src="img/'+w.ch+'/'+w.key+'.webp">';}
+    var col=U.waitCol===k;   /* 本地收埋(只影響自己睇到嘅畫面) */
+    var dk=k+(col?'c':'');
+    if(el.getAttribute('data-k')!==dk){
+      el.setAttribute('data-k',dk);el.className=(col?'wcol ':'')+'tap';
+      el.innerHTML=col?'<img alt="" src="img/'+w.ch+'/avatar.webp">':'<img alt="" src="img/'+w.ch+'/'+w.key+'.webp">';
+    }
+    el.onclick=function(){U.waitCol=(U.waitCol===k)?null:k;evtShow();};
     clearTimeout(EVT_T);el.hidden=false;placeEvt(el,w.seat);
-  }else if(el.getAttribute('data-k')&&el.getAttribute('data-k').charAt(0)==='w'){
-    el.setAttribute('data-k','');el.hidden=true;
+  }else{
+    U.waitCol=null;   /* 下一回合重新展開 */
+    if(el.getAttribute('data-k')&&el.getAttribute('data-k').charAt(0)==='w'){
+      el.setAttribute('data-k','');el.className='';el.onclick=null;el.hidden=true;
+    }
   }
 }
 function flashEvt(last){
   var el=document.getElementById('evtpop');
   if(!el){el=document.createElement('div');el.id='evtpop';el.hidden=true;document.body.appendChild(el);}
-  el.setAttribute('data-k','');
+  el.setAttribute('data-k','');el.className='';el.onclick=null;
   el.innerHTML='<img alt="" src="img/'+last.ch+'/'+last.key+'.webp">';
   placeEvt(el,last.seat);
   el.hidden=false;clearTimeout(EVT_T);EVT_T=setTimeout(function(){el.hidden=true;},1700);
