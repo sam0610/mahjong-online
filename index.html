@@ -868,7 +868,6 @@ body.pondmode .sheet{color:var(--ink)}
 #evtpop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;pointer-events:none}
 #evtpop[hidden]{display:none}
 #evtpop.tap{pointer-events:auto;cursor:pointer}
-#evtpop.wcol img{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#1f4d35;padding:2px;box-sizing:border-box;animation:none}
 #evtpop img{display:block;width:min(28vw,180px);height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));animation:evtpop .35s ease-out}
 @keyframes evtpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
@@ -3660,13 +3659,15 @@ function evtShow(){
   if(w){
     /* 等太耐:一直顯示,直到嗰個玩家打牌為止 */
     var k='w'+w.seat+w.key+w.ch;
-    var col=U.waitCol===k;   /* 本地收埋(只影響自己睇到嘅畫面) */
-    var dk=k+(col?'c':'');
-    if(el.getAttribute('data-k')!==dk){
-      el.setAttribute('data-k',dk);el.className=(col?'wcol ':'')+'tap';
-      el.innerHTML=col?'<img alt="" src="img/'+w.ch+'/avatar.webp">':'<img alt="" src="img/'+w.ch+'/'+w.key+'.webp">';
+    if(U.waitCol===k){   /* 撳咗一下:收埋(只影響自己睇到嘅畫面,今個回合唔再出) */
+      if(el.getAttribute('data-k')===k+'c')return;
+      el.setAttribute('data-k',k+'c');el.className='';el.onclick=null;el.hidden=true;return;
     }
-    el.onclick=function(){U.waitCol=(U.waitCol===k)?null:k;evtShow();};
+    if(el.getAttribute('data-k')!==k){
+      el.setAttribute('data-k',k);el.className='tap';
+      el.innerHTML='<img alt="" src="img/'+w.ch+'/'+w.key+'.webp">';
+    }
+    el.onclick=function(){U.waitCol=k;evtShow();};
     clearTimeout(EVT_T);el.hidden=false;placeEvt(el,w.seat);
   }else{
     U.waitCol=null;   /* 下一回合重新展開 */
