@@ -3276,9 +3276,16 @@ function drawDock(){
   }
 }
 function tileBtn(act,label,vals,cur,fmt){var i=vals.indexOf(cur);return '<button class="tile" data-act="'+act+'" data-v="'+vals[(i+1)%vals.length]+'"><small>'+label+'</small><b>'+fmt(cur)+'</b></button>';}
-function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="img/'+V.chars[i]+'/avatar.webp">';}
+/* ---------- 聖誕主題:只換角色圖(img/<角色>-xmas/),冇聖誕版嘅圖自動用返原圖 ----------
+   XMAS_DEFAULT:全部人預設開定閂(過節後改做 false 即全部閂);每部機都可以喺「設定 → 聖誕主題」自己開/閂 */
+var XMAS_DEFAULT=true;
+var XMAS_IMG={peach:'avatar x1 x2 x3 x4 x5 x6 x7 x8 x9 x10',salt:'avatar chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7',cai:'avatar chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7',mah:'avatar',chick:'avatar'};
+function xmasOn(){var v=null;try{v=localStorage.getItem('mj_xmas');}catch(e){}return v==='1'?true:v==='0'?false:XMAS_DEFAULT;}
+function setXmas(on){try{localStorage.setItem('mj_xmas',on?'1':'0');}catch(e){}}
+function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
+function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.11.20 #29';
+var VERSION='2026.12.03 #30';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 function setupHTML(){
   var c=U.cfg,ok=netOK();
@@ -3337,13 +3344,13 @@ function seatTableHTML(l,can){
     var nm=l.seats[s];
     h+='<div class="sp-seat '+pos[s]+(nm?' on':'')+(s===0?' fixed':'')+(U.spSel===s?' sel':'')+(can&&U.chPick===s?' pickc':'')+'" data-s="'+s+'" style="--c:var(--c'+s+')">'+
       (nm?'<span class="pn"><i></i><b>'+esc(nm)+'</b></span><span class="tag">'+(s===0?'房主 · 固定坐下':'玩家')+'</span>':'<span class="tag">電腦</span>')+
-      (can?'<img class="sp-av" alt="" src="img/'+U.chars[s]+'/opening.webp"><span class="chg">'+(U.chPick===s?'揀緊 ▲':'換角色 ✎')+'</span>':'')+'</div>';
+      (can?'<img class="sp-av" alt="" src="'+chImg(U.chars[s],'opening')+'"><span class="chg">'+(U.chPick===s?'揀緊 ▲':'換角色 ✎')+'</span>':'')+'</div>';
   }
   h+='</div>';
   if(can&&U.chPick!=null&&CH_CHARS[0]){
     var cur=U.chars[U.chPick];
     h+='<div class="chpick"><p class="chpick-h">座位 '+(U.chPick+1)+' 揀角色(撳落去即換)</p><div class="chpick-g">'+
-      CH_CHARS.map(function(x,i){return '<button class="chpick-c'+(x[0]===cur?' on':'')+'" data-act="chPick" data-v="'+i+'"><img alt="" src="img/'+x[0]+'/opening.webp"><b>'+x[1]+'</b></button>';}).join('')+
+      CH_CHARS.map(function(x,i){return '<button class="chpick-c'+(x[0]===cur?' on':'')+'" data-act="chPick" data-v="'+i+'"><img alt="" src="'+chImg(x[0],'opening')+'"><b>'+x[1]+'</b></button>';}).join('')+
       '</div><div class="opts"><button class="btn" data-act="chPickClose">確定</button></div></div>';
   }
   return h;
@@ -3389,7 +3396,7 @@ function resultHTML(pond){
   }else{
     var ws=(r.wins&&r.wins.length>1)?r.wins:[{seat:r.winner,ev:r.ev,gain:(r.deltas?r.deltas[r.winner]:0)}],mu=ws.length>1;
     var cm=!!(V.chars&&V.chars.length&&U.role!=='solo');
-    h+='<div class="rhead">'+(cm?'<img alt="" src="img/'+(V.chars[ws[0].seat]||'salt')+'/'+(r.self?'zimo':'hu')+'.webp">':'')+'<div>';
+    h+='<div class="rhead">'+(cm?'<img alt="" src="'+chImg(V.chars[ws[0].seat]||'salt',r.self?'zimo':'hu')+'">':'')+'<div>';
     h+='<span class="stamp">'+(mu?'一炮'+(ws.length>2?'三':'雙')+'響':r.self?'自摸':'食糊')+'</span>';
     h+=mu?'<h2>出銃:'+esc(P[r.from].name)+'</h2>':'<h2>'+esc(P[ws[0].seat].name)+(r.self?' 自摸':' 食糊')+(r.self?'':'(出銃:'+esc(P[r.from].name)+')')+'</h2>';
     h+='</div></div>';
@@ -3406,7 +3413,7 @@ function resultHTML(pond){
     var d=r.deltas?r.deltas[i]:0,av='';
     if(r.type==='win'&&V.chars&&V.chars.length&&U.role!=='solo'){
       var isW=(r.wins&&r.wins.length?r.wins.map(function(x){return x.seat;}):[r.winner]).indexOf(i)>=0;
-      av='<img class="pav" alt="" src="img/'+(V.chars[i]||'salt')+'/'+(isW?(r.self?'zimo':'hu'):(!r.self&&i===r.from)?'fang':'opening')+'.webp">';
+      av='<img class="pav" alt="" src="'+chImg(V.chars[i]||'salt',isW?(r.self?'zimo':'hu'):(!r.self&&i===r.from)?'fang':'opening')+'">';
     }
     return '<div><span>'+av+esc(p.name)+'</span><span><span class="'+(d>0?'pos':d<0?'neg':'')+'">'+(d>0?'+':d<0?'−':'')+'<b class="cu" data-to="'+Math.abs(d)+'">'+Math.abs(d)+'</b></span> · '+p.score.toLocaleString()+'</span></div>';
   }).join('')+'</div>';
@@ -3506,7 +3513,7 @@ function histHTML(){
 function settingsHTML(){
   var b=function(act,t,extra){return '<button class="btn block" data-act="setItem" data-v="'+act+'" style="justify-content:space-between">'+t+(extra||'')+'</button>';};
   return '<div class="ov"><div class="sheet"><h2>設定</h2><div class="opts" style="display:grid;gap:10px">'+
-    b('rename','改名')+b('names','電腦玩家名單','<span>'+aiList().length+' 個</span>')+b('phrases','快捷語名單','<span>8 句</span>')+b('tiles','牌面設計')+b('sfx','音效提示')+(V&&U.screen==='game'?b('hist','食糊記錄','<span>'+(V.histN||0)+' 鋪</span>'):'')+
+    b('rename','改名')+b('names','電腦玩家名單','<span>'+aiList().length+' 個</span>')+b('phrases','快捷語名單','<span>8 句</span>')+b('tiles','牌面設計')+b('sfx','音效提示')+b('xmas','聖誕主題','<span>'+(xmasOn()?'開':'閂')+'</span>')+(V&&U.screen==='game'?b('hist','食糊記錄','<span>'+(V.histN||0)+' 鋪</span>'):'')+
     (U.role==='client'?'':b('speed','遊戲速度','<span>'+(S.speed===1?'標準':'快')+'</span>'))+
     '</div><div class="opts"><button class="btn pri" data-act="closeSet">完成</button></div></div></div>';
 }
@@ -3578,7 +3585,7 @@ function tilesHTML(){
 /* ---------- 房內聊天(快捷語 + 表情 + 打字):面板、氣泡、設定頁嘅共用名單 ---------- */
 var CHARS=[['','無角色'],['chick','雞仔'],['mah','麻雀牌'],['cai','菜心'],['salt','鹽樽'],['peach','波波']];
 function chChar(){var c='';try{c=localStorage.getItem('mj_char')||'';}catch(e){}return CHAT_CH.indexOf(c)>=0?c:'';}
-function chSv(c,i,z){return CHAT_CH.indexOf(c)>=0&&i>=0&&i<8?'<img class="chsv" alt="" draggable="false" src="img/'+c+'/chat-'+i+'.webp" style="width:auto;height:'+z+'px">':'';}
+function chSv(c,i,z){return CHAT_CH.indexOf(c)>=0&&i>=0&&i<8?'<img class="chsv" alt="" draggable="false" src="'+chImg(c,'chat-'+i)+'" style="width:auto;height:'+z+'px">':'';}
 var PH_DEF=['哈囉','鳴鳴鳴','犀利','多謝','激死','嘩','多謝晒','唔駛客氣'],CH={bubbles:[],sentAt:0,log:[],logUntil:0};
 try{U.chatMute=localStorage.getItem('mj_chatmute')==='1';}catch(e){}
 function chatPhrases(){var a=null;try{a=JSON.parse(localStorage.getItem('mj_phrases')||'null');}catch(e){}return Array.isArray(a)&&a.length===8?a:PH_DEF.slice();}
@@ -3665,7 +3672,7 @@ function evtShow(){
     }
     if(el.getAttribute('data-k')!==k){
       el.setAttribute('data-k',k);el.className='tap';
-      el.innerHTML='<img alt="" src="img/'+w.ch+'/'+w.key+'.webp">';
+      el.innerHTML='<img alt="" src="'+chImg(w.ch,w.key)+'">';
     }
     el.onclick=function(){U.waitCol=k;evtShow();};
     clearTimeout(EVT_T);el.hidden=false;placeEvt(el,w.seat);
@@ -3680,7 +3687,7 @@ function flashEvt(last){
   var el=document.getElementById('evtpop');
   if(!el){el=document.createElement('div');el.id='evtpop';el.hidden=true;document.body.appendChild(el);}
   el.setAttribute('data-k','');el.className='';el.onclick=null;
-  el.innerHTML='<img alt="" src="img/'+last.ch+'/'+last.key+'.webp">';
+  el.innerHTML='<img alt="" src="'+chImg(last.ch,last.key)+'">';
   placeEvt(el,last.seat);
   el.hidden=false;clearTimeout(EVT_T);EVT_T=setTimeout(function(){el.hidden=true;},1700);
 }
@@ -4065,7 +4072,7 @@ function handleAct(act,b){
   else if(act==='settings'){U.settings=true;render();}
   else if(act==='closeSet'){U.settings=false;U.nlOpen=false;U.phOpen=false;U.histOpen=false;render();}
   else if(act==='histBack'){U.histOpen=false;render();}
-  else if(act==='setItem'){if(v==='speed'){S.speed=S.speed===1?0.4:1;render();}else if(v==='hist'){U.histOpen=true;if(V&&histList().length!==(V.histN||0)){if(U.role==='client')safeSend(NET.conn,{t:'hist'});else{S.histWant=S.histWant||{};S.histWant[V.me]=1;}}render();}else if(v==='names'){U.nlOpen=true;U.nlMsg='';fetchAiNames();render();}else if(v==='phrases'){U.phOpen=true;U.phMsg='';U.phDirty=false;U.phDraft=chatPhrases().slice();U.phFetched=false;fetchPhrases();render();}else{handleAct(v,b);}}
+  else if(act==='setItem'){if(v==='speed'){S.speed=S.speed===1?0.4:1;render();}else if(v==='hist'){U.histOpen=true;if(V&&histList().length!==(V.histN||0)){if(U.role==='client')safeSend(NET.conn,{t:'hist'});else{S.histWant=S.histWant||{};S.histWant[V.me]=1;}}render();}else if(v==='xmas'){setXmas(!xmasOn());render();}else if(v==='names'){U.nlOpen=true;U.nlMsg='';fetchAiNames();render();}else if(v==='phrases'){U.phOpen=true;U.phMsg='';U.phDirty=false;U.phDraft=chatPhrases().slice();U.phFetched=false;fetchPhrases();render();}else{handleAct(v,b);}}
   else if(act==='nlBack'){U.nlOpen=false;render();}
   else if(act==='nlAdd'){var ne=document.getElementById('nlnew'),nv=ne?ne.value:'';if(ne)ne.value='';aiCall({op:'add',name:nv},'');}
   else if(act==='nlDel'){var dn=aiList()[+b.getAttribute('data-i')];if(dn)aiCall({op:'del',name:dn},'');}
