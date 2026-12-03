@@ -889,6 +889,31 @@ html[data-xmas] .dmsg::after{transform:scaleX(-1)}
 html[data-xmas] .top h1{position:relative}
 html[data-xmas] .top h1::before{content:"";position:absolute;left:-6px;top:-13px;width:30px;height:30px;background:url(img/xmas-deco/hat2.webp) no-repeat center/contain;transform:rotate(-14deg);pointer-events:none}
 html[data-xmas] #qz::before{content:"";position:absolute;left:30%;top:-2%;width:48%;height:48%;background:url(img/xmas-deco/hat2.webp) no-repeat center/contain;transform:rotate(-12deg);z-index:1}
+/* ---------- 聖誕主題:開房/等開始畫面 ---------- */
+html[data-xmas] .sheet.lobby{position:relative;overflow:visible}
+html[data-xmas] .sheet.lobby::before{content:"";position:absolute;left:10px;right:10px;top:-12px;height:22px;background:url(img/xmas-deco/snowcap.webp) no-repeat center/100% 100%;pointer-events:none;z-index:2}
+html[data-xmas] .sheet.lobby h2{position:relative;padding-left:34px}
+html[data-xmas] .sheet.lobby h2::before{content:"";position:absolute;left:-2px;top:-8px;width:34px;height:34px;background:url(img/xmas-deco/hat2.webp) no-repeat center/contain;transform:rotate(-14deg)}
+html[data-xmas] .roomcode{color:#c8312b!important}
+html[data-xmas] .sp-table{background:linear-gradient(rgba(150,170,190,.18),rgba(150,170,190,.18)),url(img/xmas-deco/bg.webp) repeat center/300px auto!important}
+html[data-xmas] .lob-go{background:#c8312b!important;border-color:#c8312b!important;position:relative;overflow:visible}
+html[data-xmas] .lob-go::before{content:"";position:absolute;left:2px;right:2px;top:-8px;height:12px;background:url(img/xmas-deco/snowcap.webp) no-repeat center/100% 100%}
+html[data-xmas] .sheet.lobby::after{content:"";position:absolute;inset:-22px -26px auto -26px;height:120px;pointer-events:none;z-index:1;
+ background:url(img/xmas-deco/garland2c.webp) no-repeat left top/210px auto,url(img/xmas-deco/garland2c_r.webp) no-repeat right top/210px auto}
+html[data-xmas] .lob-side{position:relative;padding-bottom:140px}
+html[data-xmas] .lob-side::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:130px;pointer-events:none;
+ background:url(img/xmas-deco/tree.webp) no-repeat left 10px bottom/auto 120px,url(img/xmas-deco/snowman.webp) no-repeat left 110px bottom/auto 96px,url(img/xmas-deco/gifts2.webp) no-repeat left 205px bottom/auto 56px}
+html[data-xmas] .sp-mid{background:url(img/xmas-deco/bells.webp) no-repeat center 30%/56px auto;padding-top:56px}
+html[data-xmas] .sheet.lobby::before{display:none}
+html[data-xmas] .sheet.lobby h2{margin-top:14px}
+html[data-xmas] .ov:has(.sheet.lobby){background:#123c2c url(img/xmas-deco/bg.webp) repeat center/360px auto!important;background-blend-mode:soft-light}
+html[data-xmas] .roomcode{display:inline-block;color:#fff!important;background:#c8312b;border-radius:14px;padding:6px 22px 6px 18px;position:relative;box-shadow:0 6px 16px rgba(200,49,43,.3)}
+html[data-xmas] .roomcode::after{content:"";position:absolute;right:10px;top:-14px;width:44px;height:44px;background:url(img/xmas-deco/bells.webp) no-repeat center/contain}
+html[data-xmas] .sp-seat.on{overflow:visible}
+html[data-xmas] .sp-seat.on::before{content:"";position:absolute;left:6px;right:6px;top:-9px;height:14px;background:url(img/xmas-deco/snowcap.webp) no-repeat center/100% 100%;z-index:2}
+html[data-xmas] .lob-bar{position:relative}
+html[data-xmas] .lob-bar::before{content:"";position:absolute;left:18px;bottom:6px;width:180px;height:60px;background:url(img/xmas-deco/garland2.webp) no-repeat left center/contain;pointer-events:none}
+@media (max-width:767px){html[data-xmas] .lob-side{padding-bottom:0}html[data-xmas] .lob-side::after,html[data-xmas] .lob-bar::before{display:none}}
 </style>
 
 <div class="app">
@@ -3337,7 +3362,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.03 #31';
+var VERSION='2026.12.03 #32';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 function setupHTML(){
   var c=U.cfg,ok=netOK();
