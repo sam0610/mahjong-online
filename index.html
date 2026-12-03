@@ -870,6 +870,29 @@ body.pondmode .sheet{color:var(--ink)}
 #evtpop.tap{pointer-events:auto;cursor:pointer}
 #evtpop img{display:block;width:min(28vw,180px);height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));animation:evtpop .35s ease-out}
 @keyframes evtpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------- 聖誕主題版面(html[data-xmas],設定 → 聖誕主題 開/閂) ---------- */
+html[data-xmas]{--bg:#e8f0f6}
+html[data-xmas] body,html[data-xmas] .ov.setupov{background-color:#e8f0f6;background-image:radial-gradient(circle at 18px 26px,#fff 0 2.6px,#d0deea 3.1px,transparent 3.8px),radial-gradient(circle at 96px 74px,#fff 0 2px,#d0deea 2.5px,transparent 3.2px),radial-gradient(circle at 60px 128px,#fff 0 3.2px,#d0deea 3.7px,transparent 4.4px),radial-gradient(circle at 132px 150px,#fff 0 1.8px,#d0deea 2.3px,transparent 3px);background-size:170px 170px,170px 170px,170px 170px,170px 170px}
+html[data-xmas] .top{position:relative}
+html[data-xmas] .top::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-13px;height:18px;pointer-events:none;z-index:3;
+  background:radial-gradient(ellipse 4px 6px at 10px 11px,#e5483a 0 98%,transparent),radial-gradient(ellipse 4px 6px at 30px 13px,#f4c24a 0 98%,transparent),radial-gradient(ellipse 4px 6px at 50px 11px,#2fa15f 0 98%,transparent),radial-gradient(ellipse 4px 6px at 70px 13px,#3b82d6 0 98%,transparent),radial-gradient(ellipse 4px 6px at 90px 11px,#f08a24 0 98%,transparent),linear-gradient(#53625a,#53625a) 0 5px/100% 1px no-repeat;
+  background-size:100px 18px,100px 18px,100px 18px,100px 18px,100px 18px,100% 1px;background-repeat:repeat-x,repeat-x,repeat-x,repeat-x,repeat-x,no-repeat;filter:drop-shadow(0 0 3px rgba(255,200,80,.55))}
+html[data-xmas] .top h1{position:relative}
+html[data-xmas] .top h1::before{content:"";position:absolute;left:-3px;top:-12px;width:30px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 26%22%3E%3Cpath d=%22M4 22 Q16 -2 33 8 L28 20 Z%22 fill=%22%23c8312b%22/%3E%3Crect x=%222%22 y=%2218%22 width=%2230%22 height=%227%22 rx=%223.5%22 fill=%22%23fff%22 stroke=%22%23d3dbe4%22/%3E%3Ccircle cx=%2233%22 cy=%228%22 r=%224.2%22 fill=%22%23fff%22 stroke=%22%23d3dbe4%22/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-12deg);pointer-events:none}
+html[data-xmas] .top h1::after{content:"聖誕快樂";margin-left:8px;font:700 12px/1 var(--sans);letter-spacing:.04em;color:#fff;background:#1f6b45;border-radius:999px;padding:4px 9px;vertical-align:3px}
+html[data-xmas] .hero .logo{position:relative}
+html[data-xmas] .hero .logo::before{content:"";position:absolute;left:-.32em;top:-.38em;width:.85em;height:.55em;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 26%22%3E%3Cpath d=%22M4 22 Q16 -2 33 8 L28 20 Z%22 fill=%22%23c8312b%22/%3E%3Crect x=%222%22 y=%2218%22 width=%2230%22 height=%227%22 rx=%223.5%22 fill=%22%23fff%22 stroke=%22%23d3dbe4%22/%3E%3Ccircle cx=%2233%22 cy=%228%22 r=%224.2%22 fill=%22%23fff%22 stroke=%22%23d3dbe4%22/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-16deg)}
+@media (min-width:900px) and (min-height:560px){
+  html[data-xmas] .tbl{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 70 50%22%3E%3Cpath d=%22M8 30 C18 8 34 10 36 24 C40 10 58 8 62 30 C50 24 44 34 36 30 C28 34 20 24 8 30Z%22 fill=%22%232e7d4f%22/%3E%3Ccircle cx=%2231%22 cy=%2230%22 r=%225%22 fill=%22%23c8312b%22/%3E%3Ccircle cx=%2240%22 cy=%2232%22 r=%225%22 fill=%22%23c8312b%22/%3E%3Ccircle cx=%2235%22 cy=%2238%22 r=%225%22 fill=%22%23d9432d%22/%3E%3C/svg%3E") no-repeat right 18px top 12px/62px auto,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 70 50%22%3E%3Cg transform=%22rotate%28180 35 25%29%22%3E%3Cpath d=%22M8 30 C18 8 34 10 36 24 C40 10 58 8 62 30 C50 24 44 34 36 30 C28 34 20 24 8 30Z%22 fill=%22%232e7d4f%22/%3E%3Ccircle cx=%2231%22 cy=%2230%22 r=%225%22 fill=%22%23c8312b%22/%3E%3Ccircle cx=%2240%22 cy=%2232%22 r=%225%22 fill=%22%23c8312b%22/%3E%3Ccircle cx=%2235%22 cy=%2238%22 r=%225%22 fill=%22%23d9432d%22/%3E%3C/g%3E%3C/svg%3E") no-repeat left 18px bottom 12px/62px auto,radial-gradient(circle at 50% 48%,#f3faf6 0,#e2f1ea 72%);box-shadow:inset 0 0 0 6px #cfe6d8,inset 0 0 0 7px rgba(255,255,255,.85)}
+  html[data-xmas] .plate{border-radius:50%;background:#fff;border:calc(var(--pw)*.42) solid #2e7d4f;outline:calc(var(--pw)*.2) dotted #d9432d;outline-offset:calc(var(--pw)*-.31);box-shadow:0 0 0 3px #a8d0b6;box-sizing:border-box}
+  html[data-xmas] .plate::after{content:"";position:absolute;left:79%;top:79%;width:calc(var(--pw)*1.7);height:calc(var(--pw)*1.05);transform:translate(-50%,-50%) rotate(-45deg);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 56 34%22%3E%3Cpath d=%22M28 12 L6 2 Q0 12 6 22 Z%22 fill=%22%23c8312b%22/%3E%3Cpath d=%22M28 12 L50 2 Q56 12 50 22 Z%22 fill=%22%23c8312b%22/%3E%3Cpath d=%22M26 14 L18 32 L24 30 L28 16 Z M30 14 L38 32 L32 30 L28 16 Z%22 fill=%22%23a4231d%22/%3E%3Ccircle cx=%2228%22 cy=%2212%22 r=%225%22 fill=%22%23e04a3c%22/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}
+  html[data-xmas] .plate b{color:#1f6b45}
+  html[data-xmas] .hb{background:repeating-linear-gradient(135deg,#d43a33 0 3px,#fff 3px 6px);box-shadow:0 3px 0 #8f2a22}
+  html[data-xmas] .tseat.ps-l .hb,html[data-xmas] .tseat.ps-r .hb{background:repeating-linear-gradient(45deg,#d43a33 0 3px,#fff 3px 6px);box-shadow:3px 0 0 #8f2a22}
+  html[data-xmas] .tseat.ps-r .hb{box-shadow:-3px 0 0 #8f2a22}
+}
+html[data-xmas] #qz::before{content:"";position:absolute;left:34%;top:4%;width:42%;height:27%;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 26%22%3E%3Cpath d=%22M4 22 Q16 -2 33 8 L28 20 Z%22 fill=%22%23c8312b%22/%3E%3Crect x=%222%22 y=%2218%22 width=%2230%22 height=%227%22 rx=%223.5%22 fill=%22%23fff%22 stroke=%22%23d3dbe4%22/%3E%3Ccircle cx=%2233%22 cy=%228%22 r=%224.2%22 fill=%22%23fff%22 stroke=%22%23d3dbe4%22/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-14deg);z-index:1}
 </style>
 
 <div class="app">
@@ -3281,11 +3304,13 @@ function tileBtn(act,label,vals,cur,fmt){var i=vals.indexOf(cur);return '<button
 var XMAS_DEFAULT=true;
 var XMAS_IMG={peach:'avatar x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 opening zimo hu bian peng kong lanpai kanzhu fang shang draw',salt:'avatar chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 opening zimo hu bian peng kong lanpai kanzhu fang shang draw',cai:'avatar chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 opening zimo hu bian peng kong lanpai kanzhu fang shang draw',mah:'avatar',chick:'avatar'};
 function xmasOn(){var v=null;try{v=localStorage.getItem('mj_xmas');}catch(e){}return v==='1'?true:v==='0'?false:XMAS_DEFAULT;}
-function setXmas(on){try{localStorage.setItem('mj_xmas',on?'1':'0');}catch(e){}}
+function setXmas(on){try{localStorage.setItem('mj_xmas',on?'1':'0');}catch(e){}applyXmas();}
+function applyXmas(){var d=document.documentElement;if(xmasOn())d.setAttribute('data-xmas','');else d.removeAttribute('data-xmas');}
+applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.03 #30';
+var VERSION='2026.12.03 #31';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 function setupHTML(){
   var c=U.cfg,ok=netOK();
