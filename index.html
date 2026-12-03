@@ -3279,7 +3279,7 @@ function tileBtn(act,label,vals,cur,fmt){var i=vals.indexOf(cur);return '<button
 /* ---------- 聖誕主題:只換角色圖(img/<角色>-xmas/),冇聖誕版嘅圖自動用返原圖 ----------
    XMAS_DEFAULT:全部人預設開定閂(過節後改做 false 即全部閂);每部機都可以喺「設定 → 聖誕主題」自己開/閂 */
 var XMAS_DEFAULT=true;
-var XMAS_IMG={peach:'avatar x1 x2 x3 x4 x5 x6 x7 x8 x9 x10',salt:'avatar chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7',cai:'avatar chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7',mah:'avatar',chick:'avatar'};
+var XMAS_IMG={peach:'avatar x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 opening zimo hu bian peng kong lanpai kanzhu fang shang draw',salt:'avatar chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 opening zimo hu bian peng kong lanpai kanzhu fang shang draw',cai:'avatar chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 opening zimo hu bian peng kong lanpai kanzhu fang shang draw',mah:'avatar',chick:'avatar'};
 function xmasOn(){var v=null;try{v=localStorage.getItem('mj_xmas');}catch(e){}return v==='1'?true:v==='0'?false:XMAS_DEFAULT;}
 function setXmas(on){try{localStorage.setItem('mj_xmas',on?'1':'0');}catch(e){}}
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
