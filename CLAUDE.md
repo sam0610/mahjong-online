@@ -1,0 +1,35 @@
+# CLAUDE.md — 港式麻雀(mahjong-online)
+
+開工前先讀 `README.md`,入面有完整交接(檔案結構、伺服器、Secrets、測試、各功能)。呢份檔只記**點樣同 Sam 合作**,同埋 README 未寫到嘅決定。
+
+## 溝通
+- 用**繁體中文(廣東話口語)**回覆。
+- Sam 鍾意**先睇 mock 先決定**:新介面或者大改動,先出幾個版本(真遊戲截圖最好)畀佢揀,唔好未問就直接做入遊戲。
+- 改完之後,用 Playwright 喺本機開 `index.html` 截圖畀佢睇。電腦版用 1280×800,有需要就加手機版 390×844。
+
+## Git / 部署規則(好重要)
+- **未聽到 Sam 講「push」(或者「PUSH」)之前,唔好 push 上 `main`。** 可以 commit,但要等佢講先推。「唔好輸出住」即係未好推。
+- push 上 `main` 一兩分鐘後 GitHub Pages 就生效;改到 `server/**` 或者 `index.html`,GitHub Actions 會自動部署 Cloudflare Worker。
+- 部署一定要保留 `--keep-vars`,否則 Cloudflare 上面嘅 `GAME_PW` / `CHEAT_PW` 會被洗走。
+- **每次改 `index.html` 都要加版本號**:`var VERSION='YYYY.MM.DD #N'`,N 每次 +1(Sam 靠頁首個 #N 分辨係咪最新版)。
+- 唔好改 repo 可見度。
+
+## 測試方法
+- 引擎 / 伺服器:`cd server && npm install && npm test`(改咗引擎區塊要跑)。
+- 介面:本機 `python3 -m http.server`,用 Playwright 開。開新局有密碼閘,測試時可以整一個臨時副本,將 `function pwOK(){return false;}` 改做 `return true`,用完記得刪,唔好 commit。
+- 冇伺服器時,開房大廳會停喺「連線中」,要喺臨時副本入面假 `U.code` 同座位資料先截到圖。
+
+## 設計取向(Sam 已決定)
+- 家人主要用 iPad 同電腦玩,一次通常只開一間房。
+- 闊屏(闊 ≥900px、高 ≥560px)同手機係兩套佈局。改其中一套,唔好整壞另一套。
+- 唔好用任天堂等版權角色。角色圖由 Sam 用其他 AI 畫好畀你,你負責切圖(去白底、加返白邊、縮細、存 WebP)。
+- 電腦玩家只會食大牌(混一色 / 清一色 / 對對糊 / 三元等),三個難度都係。
+- 遊戲入面嘅隱藏功能(金手指、氹模式)唔好喺公開介面露出任何標記。
+
+## 聖誕主題(臨時,2026 年 12 月加)
+- 開關:`index.html` 嘅 `XMAS_DEFAULT`(全部人預設開 / 閂)+ 每部機「設定 → 聖誕主題」(存 `localStorage` 嘅 `mj_xmas`)。開咗會喺 `<html>` 加 `data-xmas`,所有聖誕樣式都寫喺 `html[data-xmas] …` 之下;閂咗一定要同原本版面一模一樣。
+- 角色圖:`img/<角色>-xmas/`,清單喺 `XMAS_IMG`,用 `chImg(角色,檔名)` 攞圖路徑。有聖誕版就用,冇就自動用返原圖。
+- 牌枱裝飾:`img/xmas-deco/`,位置喺 `XDECO`(由 Sam 用「聖誕裝飾執位」Artifact 擺好,以 1280×800、`--pw` 29.4 為準,按 `--pw` 比例縮放)。`#xmasL` 墊喺牌底(枱布 + 四角),`#xmasT` 只放圍住中間風圈嘅擺設。Sam 再貼執位 JSON 嚟,就照住更新 `XDECO`。
+- 開房 / 等開始畫面亦有聖誕樣式(綠底雪花、松枝、紅色房號牌);手機收埋聖誕樹 / 雪人。
+- 未做:聖誕鈴聲(Sam 考慮自己搵現成音效檔)。
+- 過節後:Sam 想閂就將 `XMAS_DEFAULT` 改 `false`;想完全移除,就刪 `html[data-xmas]` 樣式、`XMAS_*` / `XDECO` / `xmasLayer` 同 `img/*-xmas`、`img/xmas-deco`。

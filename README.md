@@ -41,7 +41,7 @@
 1. **牌局引擎只改 `index.html`。** 伺服器用嘅引擎由 `server/build.mjs` 抽出 `/*@engine:begin … */` 至 `/*@engine:end*/` 之間嘅代碼,生成 `server/src/engine.gen.js`。改完 `index.html` 嘅引擎部分,要跑 `node build.mjs`(`npm test` 會自動跑)。
 2. **伺服器其他部分**:`server/src/glue.js`(引擎同房間嘅膠水:建房、開局、角色、金手指、存檔還原)、`room.js`(WebSocket 房間 Durable Object)、`names.js`(電腦名、快捷語、密碼驗證嘅 Durable Object)、`worker.js`(入口)。
 3. **測試**:`cd server && npm install && npm test`。測試清單:engine、dice、names、cheat、chat、target、tenpai、multi、hist、cap、evt、chars。`dice` 測試偶然會因時間問題失敗,單獨再跑一次通常會過。`ws`、`freeze`、`grace` 三個測試檔存在,但唔喺 `npm test` 入面。
-4. **版本號**:`index.html` 入面 `var VERSION='2026.11.20 #29'`,顯示喺頁首。用嚟分辨用戶係咪用緊新版;要手動改,push 時唔會自動加。
+4. **版本號**:`index.html` 入面 `var VERSION='YYYY.MM.DD #N'`(例如 `2026.12.05 #33`),顯示喺頁首。用嚟分辨用戶係咪用緊新版;要手動改,push 時唔會自動加。
 5. **除錯掛鈎**:瀏覽器 console 有 `window.__mj`(例如 `startGame`、`render`、`evtShow`、`setV`、`resultHTML`、`U`、`V`)。頂層 `var` 喺 console 唔一定攞到。
 6. 主要全局變數:`S`(引擎狀態)、`U`(介面狀態)、`V`(畫面資料,多人時由伺服器傳嚟)、`CH`(聊天)。
 
