@@ -2884,12 +2884,14 @@ function onHostConn(conn){
     if(S.running&&d&&d.pid){
       var si=-1;
       S.players.forEach(function(p,i){if(p.pid&&p.pid===d.pid&&p.remote!==undefined&&(p.away||p.remote))si=i;});
+      /* 換咗部機(pid 對唔上):用返同一個名,接手電腦代打緊嘅座位 */
+      if(si<0&&d.byName&&d.name){var nn=String(d.name).trim().slice(0,8);if(nn)S.players.forEach(function(p,i){if(si<0&&p.pid&&p.away&&(p.baseName||p.name)===nn)si=i;});}
       if(si>=0){
         var old=NET.members.filter(function(x){return x.seat===si;})[0];
         if(old){NET.members.splice(NET.members.indexOf(old),1);old.seat=-1;try{old.conn.close();}catch(e){}}
         var pl=S.players[si];
         pl.human=true;pl.remote=true;pl.away=false;pl.auto=false;pl.proxy=false;if(pl.baseName)pl.name=pl.baseName;
-        m.seat=si;m.joined=true;m.pid=d.pid;m.name=pl.name;NET.members.push(m);
+        pl.pid=d.pid;m.seat=si;m.joined=true;m.pid=d.pid;m.name=pl.name;NET.members.push(m);
         safeSend(conn,{t:'view',v:buildView(si)});render();
         if(HOOKS.seated)HOOKS.seated(si);
         return true;
@@ -2959,7 +2961,7 @@ function myPid(){var k='mj_pid',v='';try{v=localStorage.getItem(k)||'';if(!v){v=
   if(!v){if(!window.__pid)window.__pid=Math.random().toString(36).slice(2,14);v=window.__pid;}return v;}
 function helloMsg(){
   if(U.pondMode)return {t:'hello',role:'pond',name:'牌河屏'};
-  var h={t:'hello',name:myName(),pid:myPid()};
+  var h={t:'hello',name:myName(),pid:myPid(),byName:true};
   if(U.creating){h.create=true;h.cfg={n:U.cfg.n,minFan:U.cfg.minFan,cap:U.cfg.cap,level:U.cfg.level,chars:U.chars.slice(0,4)};}
   return h;
 }
@@ -3374,8 +3376,28 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.05 #35';
+var VERSION='2026.12.05 #36';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
+/* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
+var MYG={name:'',list:[],busy:0,tm:0};
+function gamesHTML(){
+  var nm=(U.name||'').trim().slice(0,8);
+  if(!nm||MYG.name!==nm||!MYG.list.length||!wsMode())return '';
+  return MYG.list.map(function(g){
+    var m=Math.max(1,Math.round((Date.now()-g.ts)/60000)),ago=m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 日前';
+    return '<div class="resume"><b>你嘅牌局 · 房號 '+esc(g.code)+'</b><span>'+esc(nm)+' · 最後存檔 '+ago+',可以喺任何一部機繼續</span><div class="opts"><button class="btn pri" data-act="joinGame" data-v="'+esc(g.code)+'">繼續呢局</button></div></div>';
+  }).join('');
+}
+function fetchGames(){
+  var nm=(U.name||'').trim().slice(0,8),u=namesUrl();
+  if(!nm||!u||!wsMode()){MYG.name='';MYG.list=[];paintGames();return;}
+  var tk=++MYG.busy;
+  fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'games',name:nm})}).then(function(r){return r.json();}).then(function(j){
+    if(tk!==MYG.busy)return;MYG.name=nm;MYG.list=(j&&j.games)||[];paintGames();
+  }).catch(function(){});
+}
+function paintGames(){var el=document.getElementById('mygames');if(el)el.innerHTML=gamesHTML();}
+function fetchGamesSoon(){clearTimeout(MYG.tm);MYG.tm=setTimeout(fetchGames,600);}
 function setupHTML(){
   var c=U.cfg,ok=netOK();
   var lvNote=c.level===1?'普通:打法基本,有時會打錯牌':c.level===2?'高手:識防守、計番數':'大師:深度計算、精準防守';
@@ -3384,7 +3406,7 @@ function setupHTML(){
     tl.map(function(t,i){return '<span class="ht" style="transform:translateY('+lift[i]+'px) rotate('+rot[i]+'deg)">'+tileEl(t,'')+'</span>';}).join('')+'</div></div>';
   return '<div class="ov setupov">'+hero+'<div class="sheet setup"><div class="shead">'+tileEl(27,'')+'<div><h2>港式麻雀</h2><p>你坐東位 · 144 隻牌(連花牌)</p></div></div>'+
     (U.notice?'<p class="warn">'+esc(U.notice)+'</p>':'')+
-    savedHTML()+(lastRoom()&&netOK()?'<div class="resume"><b>返回房間 '+esc(lastRoom())+'</b><span>房主走咗都唔緊要,你可以入翻去繼續</span><div class="opts"><button class="btn pri" data-act="rejoinRoom">返回房間</button></div></div>':'')+
+    '<div id="mygames">'+gamesHTML()+'</div>'+savedHTML()+(lastRoom()&&netOK()?'<div class="resume"><b>返回房間 '+esc(lastRoom())+'</b><span>房主走咗都唔緊要,你可以入翻去繼續</span><div class="opts"><button class="btn pri" data-act="rejoinRoom">返回房間</button></div></div>':'')+
     '<div class="step"><h4><i>1</i>牌局設定</h4><div class="card">'+
       '<div><span class="lab">你嘅名(多人對戰用)</span><div class="opts"><input class="inp" id="pname" maxlength="8" autocomplete="off" placeholder="例如:阿強" value="'+esc(U.name)+'"></div></div>'+
       '<div><span class="lab">座位數</span>'+chipRow('cfgN',[2,3,4],c.n,function(v){return v+' 人';})+'</div>'+
@@ -4110,6 +4132,7 @@ function handleAct(act,b){
   else if(act==='join')joinRoom();
   else if(act==='startRoom'){if(U.role==='host'&&!S.running&&U.code&&!U.resuming)startGame();else if(U.role==='client'&&NET.conn){safeSend(NET.conn,{t:'start',chars:U.chars.slice(0,4)});}}
   else if(act==='leave'||act==='setup'){U.rejoin='';if(U.resuming){U.resuming='';}forgetRoom();leaveAll();U.notice='';render();}
+  else if(act==='joinGame'){if(v){U.roomInput=v;joinRoom();}}
   else if(act==='rejoinRoom'){var lr=lastRoom();if(lr){U.roomInput=lr;U.rejoin=lr;U.rejoinN=0;joinRoom();scheduleTakeover(lr);}}
   else if(act==='copy'){
     var link=location.origin+location.pathname+'?room='+U.code;
@@ -4307,7 +4330,7 @@ document.addEventListener('change',function(e){
 });
 function onInput(e){
   var id=e.target&&e.target.id;
-  if(id==='pname'){U.name=e.target.value;try{localStorage.setItem('mj_name',U.name);}catch(x){}}
+  if(id==='pname'){U.name=e.target.value;try{localStorage.setItem('mj_name',U.name);}catch(x){}fetchGamesSoon();}
   else if(id==='newname'){U.nameDraft=e.target.value;}
   else if(id==='roomcode'){U.roomInput=e.target.value.toUpperCase();}
   else if(id==='chatmy0'||id==='chatmy1'){var md=U.myDraft||myPhrases();md[+id.slice(-1)]=e.target.value;U.myDraft=md;}
@@ -4472,6 +4495,7 @@ function boot2(){
   window.addEventListener('resize',function(){try{fitSide();}catch(e){}fitSetup();try{xmasLayer();}catch(e){}});
   document.addEventListener('input',onInput);
   try{U.name=localStorage.getItem('mj_name')||'';}catch(e){}
+  setTimeout(fetchGames,300);
   try{if(localStorage.getItem('mj_ainames'))AI_CUSTOM=aiList();}catch(e){}
   try{var _u=JSON.parse(localStorage.getItem('mj_aiuse')||'null');if(_u&&typeof _u==='object')AI_USES=_u;}catch(e){}
   fetchAiNames();
@@ -4493,7 +4517,7 @@ function boot2(){
   },3000);
   render();
 }
-window.__mj={resultHTML:resultHTML,evtShow:evtShow,setV:function(x){V=x;},tpHTML:tpHTML,chatShow:chatShow,chatIn:chatIn,roomLoad:roomLoad,diagText:diagText,dlog:dlog,planOf:planOf,cnt:cnt,chooseDiscard:chooseDiscard,setProxy:setProxy,endDraw:endDraw,tileEl:tileEl,onHostConn:onHostConn,onClientData:onClientData,pondView:pondView,setAuto:setAuto,resumeGame:resumeGame,readLocalSave:readLocalSave,dropSave:dropSave,LV3:LV3,S:S,U:U,NET:NET,get V(){return V;},evalWin:evalWin,cnt:cnt,startGame:startGame,hostOpen:hostOpen,joinRoom:joinRoom,act:handleAct,answer:answer,leaveAll:leaveAll,render:render,tname:tname,CANCEL:CANCEL,PTS:PTS,nextHand:nextHand,takeover:takeover,startTakeover:startTakeover,roomPut:roomPut,roomKey:roomKey,validSave:validSave,roomPidIdx:roomPidIdx};
+window.__mj={MYG:MYG,paintGames:paintGames,resultHTML:resultHTML,evtShow:evtShow,setV:function(x){V=x;},tpHTML:tpHTML,chatShow:chatShow,chatIn:chatIn,roomLoad:roomLoad,diagText:diagText,dlog:dlog,planOf:planOf,cnt:cnt,chooseDiscard:chooseDiscard,setProxy:setProxy,endDraw:endDraw,tileEl:tileEl,onHostConn:onHostConn,onClientData:onClientData,pondView:pondView,setAuto:setAuto,resumeGame:resumeGame,readLocalSave:readLocalSave,dropSave:dropSave,LV3:LV3,S:S,U:U,NET:NET,get V(){return V;},evalWin:evalWin,cnt:cnt,startGame:startGame,hostOpen:hostOpen,joinRoom:joinRoom,act:handleAct,answer:answer,leaveAll:leaveAll,render:render,tname:tname,CANCEL:CANCEL,PTS:PTS,nextHand:nextHand,takeover:takeover,startTakeover:startTakeover,roomPut:roomPut,roomKey:roomKey,validSave:validSave,roomPidIdx:roomPidIdx};
 if(typeof document!=='undefined'&&document.getElementById)boot();
 })();
 </script>

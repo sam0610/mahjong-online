@@ -2,7 +2,7 @@ const DEFAULTS=["食糊黃", "鄧俄林壯", "戴對對", "詐糊查", "街市�
 const DEFAULT_PH=['哈囉','鳴鳴鳴','犀利','多謝','激死','嘩','多謝晒','唔駛客氣'];
 const PH_N=8,PH_LEN=12;
 const PW_HASH='3dae35a974004d9515fef8861fab0acb4d8774bfdf5b1fa29e9f0e27c0ed4b23';   // 還原用密碼嘅 SHA-256
-const MAX=100,MIN=10,KEEP=100;
+const MAX=100,MIN=10,KEEP=100,GAME_TTL=7*24*3600*1000;
 const J=(o,st)=>new Response(JSON.stringify(o),{status:st||200,headers:{'content-type':'application/json'}});
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(s)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function cleanPh(x){x=String(x==null?'':x).replace(/[\u0000-\u001f<>]/g,'').trim();return [...x].length>=1&&[...x].length<=PH_LEN?x:'';}
@@ -38,6 +38,20 @@ export class Names{
       const pw=String(d.pw||'').trim();
       if(this.env.DEBUG_PW&&pw===String(this.env.DEBUG_PW).trim())return J({ok:true,debug:true});
       return pw===String(this.env.GAME_PW).trim()?J({ok:true,debug:false}):J({err:'密碼唔啱'},403);
+    }
+    if(op==='games'||op==='gameSet'||op==='gameDrop'){   /* 「我嘅牌局」:名 → 房號 索引(私人遊戲,唔使密碼) */
+      if(ip&&this.limited(ip,'game',60))return J({err:'太密,等一陣'},429);
+      let g=(await this.state.storage.get('games'))||{};const now=Date.now();
+      Object.keys(g).forEach(k=>{if(now-g[k].ts>GAME_TTL)delete g[k];});
+      if(op==='games'){
+        const nm=clean(d.name);if(!nm)return J({games:[]});
+        return J({games:Object.keys(g).filter(k=>g[k].names.includes(nm)).map(k=>({code:k,ts:g[k].ts})).sort((a,b)=>b.ts-a.ts).slice(0,5)});
+      }
+      const code=String(d.code||'').toUpperCase();if(!/^[A-Z0-9]{3,12}$/.test(code))return J({err:'房號錯'},400);
+      if(op==='gameDrop')delete g[code];
+      else{const list=(Array.isArray(d.names)?d.names:[]).map(clean).filter(Boolean).slice(0,4);if(list.length)g[code]={names:list,ts:now};else delete g[code];}
+      await this.state.storage.put('games',g);
+      return J({ok:true});
     }
     if(op==='use'){   /* 記錄電腦名用咗一次(每局開波報一次),唔入撤銷記錄 */
       if(ip&&this.limited(ip,'use',20))return J({err:'太密,等一陣'},429);

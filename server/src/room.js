@@ -1,5 +1,5 @@
 import {createEngine} from './engine.gen.js';
-const TTL=12*3600*1000;           // 牌局存檔保留 12 小時
+const TTL=7*24*3600*1000;         // 牌局存檔保留 7 日
 const SAVE_MS=3000;               // 存檔最多每 3 秒寫一次(免費額度友善)
 
 export class Room{
@@ -23,9 +23,21 @@ export class Room{
     clearTimeout(this.saveT);this.saveT=null;
     const s=this.pending;if(!s)return;this.pending=null;
     try{await this.state.storage.put('snap',s);await this.state.storage.setAlarm(Date.now()+TTL);}catch(e){console.error('save',e);}
+    this.index(s);
+  }
+  /* 更新「名 → 房號」索引(名單有變、或者超過 1 小時先寫一次) */
+  index(s){
+    const ns=this.env.NAMES;if(!ns||!s||!Array.isArray(s.players)||!this.code)return;
+    const names=s.players.filter(p=>p&&p.pid).map(p=>String(p.baseName||p.name||'')).filter(Boolean);
+    const key=names.join('|'),now=Date.now();
+    if(key===this.idxKey&&now-(this.idxAt||0)<3600000)return;
+    this.idxKey=key;this.idxAt=now;
+    ns.get(ns.idFromName('global')).fetch('https://names/names',{method:'POST',body:JSON.stringify({op:'gameSet',code:this.code,names})}).catch(()=>{});
   }
   async alarm(){
     if(this.socks.size)return;
+    const ns=this.env.NAMES;
+    if(ns&&this.code)await ns.get(ns.idFromName('global')).fetch('https://names/names',{method:'POST',body:JSON.stringify({op:'gameDrop',code:this.code})}).catch(()=>{});
     await this.state.storage.deleteAll();
     this.eng=createEngine();
     this.eng.onPersist((snap,now)=>this.persist(snap,now));
@@ -44,7 +56,7 @@ export class Room{
   async fetch(req){
     if(req.headers.get('Upgrade')!=='websocket')return new Response('websocket only',{status:426});
     const code=new URL(req.url).pathname.split('/').pop().toUpperCase();
-    this.eng.setCode(code);
+    this.eng.setCode(code);this.code=code;
     const pair=new WebSocketPair();
     const client=pair[0],server=pair[1];
     server.accept();
