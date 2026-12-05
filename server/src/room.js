@@ -23,7 +23,7 @@ export class Room{
     clearTimeout(this.saveT);this.saveT=null;
     const s=this.pending;if(!s)return;this.pending=null;
     try{await this.state.storage.put('snap',s);await this.state.storage.setAlarm(Date.now()+TTL);}catch(e){console.error('save',e);}
-    this.index(s);
+    try{this.index(s);}catch(e){console.error('index',e);}
   }
   /* 更新「名 → 房號」索引(名單有變、或者超過 1 小時先寫一次) */
   index(s){
@@ -36,11 +36,28 @@ export class Room{
   }
   async alarm(){
     if(this.socks.size)return;
+    await this.wipe();
+  }
+  /* 清走房間:索引、存檔、引擎狀態 */
+  async wipe(){
+    clearTimeout(this.saveT);this.saveT=null;this.pending=null;
     const ns=this.env.NAMES;
     if(ns&&this.code)await ns.get(ns.idFromName('global')).fetch('https://names/names',{method:'POST',body:JSON.stringify({op:'gameDrop',code:this.code})}).catch(()=>{});
     await this.state.storage.deleteAll();
+    this.idxKey='';
     this.eng=createEngine();
     this.eng.onPersist((snap,now)=>this.persist(snap,now));
+  }
+  /* 刪除房間:通知所有人,關閉連線,清走一切 */
+  async destroy(){
+    const all=[...this.socks];
+    for(const [ws] of all){try{ws.send(JSON.stringify({t:'gone',msg:'房間已經被刪除。'}));}catch(e){}}   // 先通知晒所有人,因為房主一走引擎會連其他人條線都關
+    for(const [ws,o] of all){
+      try{o.conn.remoteClose();}catch(e){}
+      try{ws.close(1000,'deleted');}catch(e){}
+      this.socks.delete(ws);
+    }
+    await this.wipe();
   }
   ensurePing(){
     if(this.pingT)return;
@@ -54,8 +71,17 @@ export class Room{
     },10000);
   }
   async fetch(req){
+    const path=new URL(req.url).pathname;
+    if(req.method==='POST'&&/\/del$/.test(path)){   /* 由「我嘅牌局」刪除:要報上局入面嘅真人名 */
+      let d={};try{d=JSON.parse(await req.text());}catch(e){}
+      const J=(o,st)=>new Response(JSON.stringify(o),{status:st||200,headers:{'content-type':'application/json'}});
+      this.eng.setCode(path.split('/').slice(-2)[0].toUpperCase());this.code=path.split('/').slice(-2)[0].toUpperCase();
+      if(!this.eng.exists())return J({err:'搵唔到呢間房(可能已經過期)'},404);
+      if(!this.eng.hasName(d.name))return J({err:'呢間房冇你個名'},403);
+      await this.destroy();return J({ok:true});
+    }
     if(req.headers.get('Upgrade')!=='websocket')return new Response('websocket only',{status:426});
-    const code=new URL(req.url).pathname.split('/').pop().toUpperCase();
+    const code=path.split('/').pop().toUpperCase();
     this.eng.setCode(code);this.code=code;
     const pair=new WebSocketPair();
     const client=pair[0],server=pair[1];
@@ -100,6 +126,10 @@ export class Room{
         ns.get(ns.idFromName('global')).fetch('https://names/names',{method:'POST',headers:{'CF-Connecting-IP':ip||''},body:JSON.stringify({op:'cheat',pw:String(d.pw||'').slice(0,40)})})
           .then(x=>x.json()).then(j=>{const ok=!!(j&&j.ok)&&eng.setCheat(conn,true);sendRaw({t:'cheat',on:ok,err:ok?'':((j&&j.err)||'失敗')});})
           .catch(()=>sendRaw({t:'cheat',on:false,err:'連唔到伺服器'}));
+        return;
+      }
+      if(d.t==='delroom'){   /* 房主刪除房間 */
+        if(accepted&&eng.isOwner(conn))this.destroy();
         return;
       }
       if(d.t==='ping'||d.t==='pong'){return;}

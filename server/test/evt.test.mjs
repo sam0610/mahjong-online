@@ -20,7 +20,7 @@ const keys=new Set(['opening','zimo','hu','bian','peng','kong','lanpai','kanzhu'
 const all=[...A.seen.values()].sort((a,b)=>a.id-b.id);
 assert(all.length>0,'有事件');
 assert(all[0].key==='opening'&&all[0].id===1,'第一個係開檯囉');
-for(const e of all){assert(keys.has(e.key),'key 合法 '+e.key);assert(['salt','chick','mah'].includes(e.ch),'角色係預設其中一個 '+e.ch);}
+for(const e of all){assert(keys.has(e.key),'key 合法 '+e.key);assert(['peach','chick','mah'].includes(e.ch),'角色係預設其中一個 '+e.ch);}
 const ids=all.map(e=>e.id);assert.deepStrictEqual(ids,[...ids].sort((a,b)=>a-b));
 const kinds=new Set(all.map(e=>e.key));
 const hasResult=S.hist.some(r=>r.type==='draw')?kinds.has('draw'):(kinds.has('hu')||kinds.has('zimo'));

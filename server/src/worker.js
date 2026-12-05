@@ -15,10 +15,17 @@ export default {
       const h=new Headers(r.headers);Object.keys(cors).forEach(k=>h.set(k,cors[k]));
       return new Response(r.body,{status:r.status,headers:h});
     }
-    const m=/^\/room\/([A-Za-z0-9]{3,12})$/.exec(url.pathname);
+    const m=/^\/room\/([A-Za-z0-9]{3,12})(\/del)?$/.exec(url.pathname);
     if(!m)return new Response('not found',{status:404});
     const o=req.headers.get('Origin');
     if(o&&!ORIGINS.includes(o))return new Response('forbidden',{status:403});
+    if(m[2]){   /* POST /room/房號/del:由「我嘅牌局」刪除 */
+      const cors={'access-control-allow-origin':o||'*','access-control-allow-methods':'POST,OPTIONS','access-control-allow-headers':'content-type','access-control-max-age':'86400'};
+      if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+      const r=await env.ROOM.get(env.ROOM.idFromName(m[1].toUpperCase())).fetch(req);
+      const h=new Headers(r.headers);Object.keys(cors).forEach(k=>h.set(k,cors[k]));
+      return new Response(r.body,{status:r.status,headers:h});
+    }
     const id=env.ROOM.idFromName(m[1].toUpperCase());
     return env.ROOM.get(id).fetch(req);
   }

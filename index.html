@@ -1603,7 +1603,7 @@ function aiTurn(p,ev,kongs){
 var S={pond:[],n:4,minFan:3,cap:8,chars:['salt','salt','salt','salt'],level:2,players:[],dealer:0,round:0,handNo:1,lian:0,wall:[],cur:0,over:false,last:null,msg:'',
   asks:{},ready:{},token:0,speed:1,call:null,result:null,winTile:null,discN:0,running:false,hist:[],histWant:{}};
 var CH_CHARS=[['salt','鹽樽'],['mah','麻雀牌'],['chick','雞仔'],['cai','菜心'],['peach','波波']];   /* 角色:每個座位揀一個,事件圖跟住座位角色 */
-var CH_DEF=['salt','chick','mah','chick'];   /* 開房預設角色:房主鹽樽,電腦位雞仔 / 麻雀牌 */
+var CH_DEF=['peach','chick','mah','chick'];   /* 開房預設角色:房主波波,電腦位雞仔 / 麻雀牌 */
 var U={screen:'setup',role:'solo',chars:CH_DEF.slice(),cfg:{n:4,minFan:3,cap:8,level:2},name:'',code:'',roomInput:'',notice:'',rules:false,sel:null,modalHidden:false,copied:false};
 var V=null,callId=0,askSeq=0;
 var HOSTSEAT=1,HOOKS={};   /* HOSTSEAT:房主佔一個座位(自己部機做主機);伺服器版係 0 */
@@ -3055,6 +3055,7 @@ function onClientData(d){
     if(U.creating&&U.createTry<6){leaveAll(true);hostOpen();}
     else{U.creating=false;U.rejoin='';forgetRoom();leaveAll();U.notice='房號已經有人用,請再試一次。';render();}
   }
+  else if(d.t==='gone'){U.creating=false;U.rejoin='';forgetRoom();leaveAll();U.notice=d.msg||'房間已經被刪除。';render();}
   else if(d.t==='none'){U.creating=false;U.rejoin='';forgetRoom();leaveAll();U.notice='搵唔到呢個房號(房間可能已經過期)。';render();}
   else if(d.t==='chat'){chatShow(d);}
   else if(d.t==='cheat'){U.cheat=!!d.on;if(d.on){U.cheatAsk=false;U.cheatMsg='';}else if(d.err){U.cheatMsg=d.err;U.cheatPw='';}render();}
@@ -3376,7 +3377,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.05 #36';
+var VERSION='2026.12.05 #37';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -3385,8 +3386,21 @@ function gamesHTML(){
   if(!nm||MYG.name!==nm||!MYG.list.length||!wsMode())return '';
   return MYG.list.map(function(g){
     var m=Math.max(1,Math.round((Date.now()-g.ts)/60000)),ago=m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 日前';
-    return '<div class="resume"><b>你嘅牌局 · 房號 '+esc(g.code)+'</b><span>'+esc(nm)+' · 最後存檔 '+ago+',可以喺任何一部機繼續</span><div class="opts"><button class="btn pri" data-act="joinGame" data-v="'+esc(g.code)+'">繼續呢局</button></div></div>';
+    return '<div class="resume"><b>你嘅牌局 · 房號 '+esc(g.code)+'</b><span>'+esc(nm)+' · 最後存檔 '+ago+',可以喺任何一部機繼續</span><div class="opts"><button class="btn pri" data-act="joinGame" data-v="'+esc(g.code)+'">繼續呢局</button><button class="btn" data-act="delGame" data-v="'+esc(g.code)+'">刪除</button></div></div>';
   }).join('');
+}
+function delRoom(){
+  if(U.role!=='client'||!NET.conn)return;
+  if(!confirm('確定刪除呢間房?牌局同存檔會即時冇晒,所有人都會被請走,唔可以還原。'))return;
+  U.settings=false;safeSend(NET.conn,{t:'delroom'});
+}
+function delSavedGame(code){
+  var nm=(U.name||'').trim().slice(0,8),u=namesUrl();if(!code||!nm||!u)return;
+  if(!confirm('確定刪除房 '+code+' 嘅牌局?唔可以還原。'))return;
+  fetch(u.replace(/\/names$/,'/room/'+encodeURIComponent(code)+'/del'),{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({name:nm})}).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.ok){forgetRoom();MYG.list=MYG.list.filter(function(g){return g.code!==code;});paintGames();}
+    else{U.notice=(j&&j.err)||'刪除失敗';render();}
+  }).catch(function(){U.notice='連唔到伺服器,刪除失敗。';render();});
 }
 function fetchGames(){
   var nm=(U.name||'').trim().slice(0,8),u=namesUrl();
@@ -3445,7 +3459,7 @@ function lobbyHTML(){
   }
   h+='</div></div>';
   /* 底部固定列:主要操作 */
-  h+='<div class="lob-bar">'+(host?'<button class="btn pri lob-go" data-act="startRoom"'+(U.code?'':' disabled')+'>開始遊戲</button>':'')+'<button class="btn" data-act="rename">改名</button><button class="btn" data-act="leave">'+(host0?'關房':'離開')+'</button></div></div></div>';
+  h+='<div class="lob-bar">'+(host?'<button class="btn pri lob-go" data-act="startRoom"'+(U.code?'':' disabled')+'>開始遊戲</button>':'')+'<button class="btn" data-act="rename">改名</button><button class="btn" data-act="leave">'+(host0?'關房':'離開')+'</button>'+(!host0&&host&&U.role==='client'?'<button class="btn" data-act="delRoom">刪除房間</button>':'')+'</div></div></div>';
   return h;
 }
 var SP_POS=function(n){return n===4?['pb','pr','pt','pl']:n===3?['pb','pr','pl']:['pb','pt'];};
@@ -3625,6 +3639,7 @@ function settingsHTML(){
   var b=function(act,t,extra){return '<button class="btn block" data-act="setItem" data-v="'+act+'" style="justify-content:space-between">'+t+(extra||'')+'</button>';};
   return '<div class="ov"><div class="sheet"><h2>設定</h2><div class="opts" style="display:grid;gap:10px">'+
     b('rename','改名')+b('names','電腦玩家名單','<span>'+aiList().length+' 個</span>')+b('phrases','快捷語名單','<span>8 句</span>')+b('tiles','牌面設計')+b('sfx','音效提示')+b('xmas','聖誕主題','<span>'+(xmasOn()?'開':'閂')+'</span>')+(V&&U.screen==='game'?b('hist','食糊記錄','<span>'+(V.histN||0)+' 鋪</span>'):'')+
+    (U.role==='client'&&V&&U.screen==='game'&&V.me===0?b('delroom','刪除房間'):'')+
     (U.role==='client'?'':b('speed','遊戲速度','<span>'+(S.speed===1?'標準':'快')+'</span>'))+
     '</div><div class="opts"><button class="btn pri" data-act="closeSet">完成</button></div></div></div>';
 }
@@ -4132,6 +4147,8 @@ function handleAct(act,b){
   else if(act==='join')joinRoom();
   else if(act==='startRoom'){if(U.role==='host'&&!S.running&&U.code&&!U.resuming)startGame();else if(U.role==='client'&&NET.conn){safeSend(NET.conn,{t:'start',chars:U.chars.slice(0,4)});}}
   else if(act==='leave'||act==='setup'){U.rejoin='';if(U.resuming){U.resuming='';}forgetRoom();leaveAll();U.notice='';render();}
+  else if(act==='delRoom'){delRoom();}
+  else if(act==='delGame'){delSavedGame(v);}
   else if(act==='joinGame'){if(v){U.roomInput=v;joinRoom();}}
   else if(act==='rejoinRoom'){var lr=lastRoom();if(lr){U.roomInput=lr;U.rejoin=lr;U.rejoinN=0;joinRoom();scheduleTakeover(lr);}}
   else if(act==='copy'){
@@ -4184,7 +4201,7 @@ function handleAct(act,b){
   else if(act==='settings'){U.settings=true;render();}
   else if(act==='closeSet'){U.settings=false;U.nlOpen=false;U.phOpen=false;U.histOpen=false;render();}
   else if(act==='histBack'){U.histOpen=false;render();}
-  else if(act==='setItem'){if(v==='speed'){S.speed=S.speed===1?0.4:1;render();}else if(v==='hist'){U.histOpen=true;if(V&&histList().length!==(V.histN||0)){if(U.role==='client')safeSend(NET.conn,{t:'hist'});else{S.histWant=S.histWant||{};S.histWant[V.me]=1;}}render();}else if(v==='xmas'){setXmas(!xmasOn());render();}else if(v==='names'){U.nlOpen=true;U.nlMsg='';fetchAiNames();render();}else if(v==='phrases'){U.phOpen=true;U.phMsg='';U.phDirty=false;U.phDraft=chatPhrases().slice();U.phFetched=false;fetchPhrases();render();}else{handleAct(v,b);}}
+  else if(act==='setItem'){if(v==='speed'){S.speed=S.speed===1?0.4:1;render();}else if(v==='hist'){U.histOpen=true;if(V&&histList().length!==(V.histN||0)){if(U.role==='client')safeSend(NET.conn,{t:'hist'});else{S.histWant=S.histWant||{};S.histWant[V.me]=1;}}render();}else if(v==='delroom'){delRoom();}else if(v==='xmas'){setXmas(!xmasOn());render();}else if(v==='names'){U.nlOpen=true;U.nlMsg='';fetchAiNames();render();}else if(v==='phrases'){U.phOpen=true;U.phMsg='';U.phDirty=false;U.phDraft=chatPhrases().slice();U.phFetched=false;fetchPhrases();render();}else{handleAct(v,b);}}
   else if(act==='nlBack'){U.nlOpen=false;render();}
   else if(act==='nlAdd'){var ne=document.getElementById('nlnew'),nv=ne?ne.value:'';if(ne)ne.value='';aiCall({op:'add',name:nv},'');}
   else if(act==='nlDel'){var dn=aiList()[+b.getAttribute('data-i')];if(dn)aiCall({op:'del',name:dn},'');}

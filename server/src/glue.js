@@ -168,6 +168,14 @@ return {
     if(i!==0)return false;    // 淨係房主(第一個入嘅人)可以開始
     return startServerGame();
   },
+  isOwner:function(conn){   /* 房主:局中係座位 0,未開局係第一個入房嘅人 */
+    var m=NET.members.filter(function(x){return x.conn===conn;})[0];
+    return !!m&&(S.running?m.seat===0:NET.members[0]===m);
+  },
+  hasName:function(name){   /* 呢個名係咪局入面嘅真人玩家(用嚟由「我嘅牌局」刪房) */
+    name=String(name||'').trim().slice(0,8);if(!name)return false;
+    return S.players.some(function(p){return p.pid&&(p.baseName||p.name)===name;})||NET.members.some(function(m){return m.name===name;});
+  },
   idle:function(){return !connected().length;},
   info:function(){return {code:roomCode,created:created,running:S.running,paused:paused,members:NET.members.length,hand:S.handNo,cur:S.cur};},
   _S:S,_NET:NET,_eval:function(p,ctx){return evalWin(p,ctx);},_pay:function(f,self){return self?paySelf(f):payFull(f);},
