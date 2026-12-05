@@ -1603,7 +1603,8 @@ function aiTurn(p,ev,kongs){
 var S={pond:[],n:4,minFan:3,cap:8,chars:['salt','salt','salt','salt'],level:2,players:[],dealer:0,round:0,handNo:1,lian:0,wall:[],cur:0,over:false,last:null,msg:'',
   asks:{},ready:{},token:0,speed:1,call:null,result:null,winTile:null,discN:0,running:false,hist:[],histWant:{}};
 var CH_CHARS=[['salt','鹽樽'],['mah','麻雀牌'],['chick','雞仔'],['cai','菜心'],['peach','波波']];   /* 角色:每個座位揀一個,事件圖跟住座位角色 */
-var U={screen:'setup',role:'solo',chars:['salt','salt','salt','salt'],cfg:{n:4,minFan:3,cap:8,level:2},name:'',code:'',roomInput:'',notice:'',rules:false,sel:null,modalHidden:false,copied:false};
+var CH_DEF=['salt','chick','mah','chick'];   /* 開房預設角色:房主鹽樽,電腦位雞仔 / 麻雀牌 */
+var U={screen:'setup',role:'solo',chars:CH_DEF.slice(),cfg:{n:4,minFan:3,cap:8,level:2},name:'',code:'',roomInput:'',notice:'',rules:false,sel:null,modalHidden:false,copied:false};
 var V=null,callId=0,askSeq=0;
 var HOSTSEAT=1,HOOKS={};   /* HOSTSEAT:房主佔一個座位(自己部機做主機);伺服器版係 0 */
 var PREFIX='hkmj-';
@@ -2455,7 +2456,7 @@ function broadcast(){
   NET.members.forEach(function(m){if(m.seat>=0&&S.running)safeSend(m.conn,{t:'view',v:buildView(m.seat)});});
   if(NET.ponds.length&&S.running){var pv={t:'pond',v:pondView()};NET.ponds.forEach(function(m){safeSend(m.conn,pv);});}
 }
-function setChars(a){if(Array.isArray(a))U.chars=[0,1,2,3].map(function(i){var x=a[i];return CH_CHARS.some(function(c){return c[0]===x;})?x:'salt';});}
+function setChars(a){if(Array.isArray(a))U.chars=[0,1,2,3].map(function(i){var x=a[i];return CH_CHARS.some(function(c){return c[0]===x;})?x:CH_DEF[i];});}
 function lobbyInfo(){
   var plan=seatPlan(),seats=plan.map(function(g,k){return k===0&&HOSTSEAT?myName():g?g.name:null;});
   return {t:'lobby',n:U.cfg.n,minFan:U.cfg.minFan,cap:U.cfg.cap,chars:U.chars.slice(0,4),code:U.code,players:(HOSTSEAT?[myName()]:[]).concat(NET.members.map(function(m){return m.name;})),seats:seats};
@@ -3373,7 +3374,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.05 #34';
+var VERSION='2026.12.05 #35';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 function setupHTML(){
   var c=U.cfg,ok=netOK();
