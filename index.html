@@ -914,6 +914,17 @@ html[data-xmas] .sp-seat.on::before{content:"";position:absolute;left:6px;right:
 html[data-xmas] .lob-bar{position:relative}
 html[data-xmas] .lob-bar::before{content:"";position:absolute;left:18px;bottom:6px;width:180px;height:60px;background:url(img/xmas-deco/garland2.webp) no-repeat left center/contain;pointer-events:none}
 @media (max-width:767px){html[data-xmas] .lob-side{padding-bottom:0}html[data-xmas] .lob-side::after,html[data-xmas] .lob-bar::before{display:none}}
+/* 主頁(開局設定):淡藍雪花底、Logo 聖誕帽、設定卡頂積雪 + 鈴鐺、牌下松枝、紅色主掣 */
+html[data-xmas] .ov.setupov{background:#eef2f6 url(img/xmas-deco/bg.webp) repeat center/320px auto}
+html[data-xmas] .ov.setupov .hero .logo{position:relative}
+html[data-xmas] .ov.setupov .hero .logo::before{content:"";position:absolute;left:-.12em;top:-.3em;width:.62em;height:.62em;background:url(img/xmas-deco/hat2.webp) no-repeat center/contain;transform:rotate(-14deg);pointer-events:none}
+html[data-xmas] .ov.setupov .hero .tiles{position:relative}
+html[data-xmas] .ov.setupov .hero .tiles::after{content:"";position:absolute;left:0;right:0;bottom:-34px;height:40px;background:url(img/xmas-deco/garland2.webp) no-repeat left center/auto 100%;pointer-events:none}
+html[data-xmas] .sheet.setup{position:relative;overflow:visible}
+html[data-xmas] .sheet.setup::before{content:"";position:absolute;left:14px;right:14px;top:-13px;height:24px;background:url(img/xmas-deco/snowcap.webp) no-repeat center/100% 100%;z-index:2;pointer-events:none}
+html[data-xmas] .sheet.setup::after{content:"";position:absolute;right:-18px;top:-30px;width:78px;height:78px;background:url(img/xmas-deco/bells.webp) no-repeat center/contain;z-index:3;transform:rotate(10deg);pointer-events:none}
+html[data-xmas] .sheet.setup .btn.pri{background:#c8312b;border-color:#c8312b}
+@media (max-width:899px){html[data-xmas] .ov.setupov .hero .tiles::after{display:none}html[data-xmas] .sheet.setup::after{right:-6px;top:-26px;width:58px;height:58px}}
 </style>
 
 <div class="app">
@@ -3362,7 +3373,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.05 #33';
+var VERSION='2026.12.05 #34';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 function setupHTML(){
   var c=U.cfg,ok=netOK();
