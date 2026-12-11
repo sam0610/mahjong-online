@@ -29,6 +29,8 @@ body{background-color:var(--bg);background-image:radial-gradient(900px 420px at 
 button{font:inherit;color:inherit}
 .app{max-width:1040px;margin:0 auto;display:grid;gap:10px}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.quantag{background:#c23b2a;color:#fff;border-radius:10px;padding:0 14px;height:34px;display:inline-flex;align-items:center;font-weight:800;font-size:15px;letter-spacing:2px;white-space:nowrap}
+@media (max-width:899px),(max-height:559px){.quantag{height:28px;padding:0 8px;font-size:12.5px;letter-spacing:1px;border-radius:8px}}
 .top h1{margin:0 8px 0 0;font:900 20px/1 var(--sans);letter-spacing:.22em}
 .top h1 .logo{vertical-align:-5px;margin-right:8px;letter-spacing:0}
 .top .sp{flex:1}
@@ -932,6 +934,7 @@ html[data-xmas] .sheet.setup .btn.pri{background:#c8312b;border-color:#c8312b}
     <h1><svg class="logo" width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#14613f"/><g transform="rotate(-6 50 50)"><rect x="24" y="12" width="52" height="76" rx="9" fill="#fbfaf4"/><path d="M24 76H76V79a9 9 0 0 1-9 9H33a9 9 0 0 1-9-9Z" fill="#2f8f55"/><rect x="36" y="33" width="28" height="22" rx="2" fill="none" stroke="#c4432a" stroke-width="5.5"/><path d="M50 24V64" stroke="#c4432a" stroke-width="5.5" stroke-linecap="round"/></g></svg>港式麻雀</h1>
     <span class="roomtag" id="roomTag" hidden></span>
     <span class="sp"></span>
+    <span class="quantag" id="quanTag" hidden></span>
     <button class="btn sm" data-act="settings">設定</button>
     <button class="btn sm" data-act="setup">離開</button>
   </header>
@@ -1600,7 +1603,7 @@ function aiTurn(p,ev,kongs){
    S = authoritative game state (lives on the host / single player only).
    V = what this screen draws: built from S on the host, received from the host on a guest.
    U = local UI state. */
-var S={pond:[],n:4,minFan:3,cap:8,chars:['salt','salt','salt','salt'],level:2,players:[],dealer:0,round:0,handNo:1,lian:0,wall:[],cur:0,over:false,last:null,msg:'',
+var S={pond:[],n:4,minFan:3,cap:8,chars:['salt','salt','salt','salt'],level:2,players:[],dealer:0,round:0,quan:1,handNo:1,lian:0,wall:[],cur:0,over:false,last:null,msg:'',
   asks:{},ready:{},token:0,speed:1,call:null,result:null,winTile:null,discN:0,running:false,hist:[],histWant:{}};
 var CH_CHARS=[['salt','鹽樽'],['mah','麻雀牌'],['chick','雞仔'],['cai','菜心'],['peach','波波']];   /* 角色:每個座位揀一個,事件圖跟住座位角色 */
 var CH_DEF=['peach','chick','mah','chick'];   /* 開房預設角色:房主波波,電腦位雞仔 / 麻雀牌 */
@@ -1975,7 +1978,7 @@ function lastRoom(){try{var o=JSON.parse(localStorage.getItem(ROOM_KEY)||'null')
 function roomPidIdx(o,pid){var r=-1;if(pid)o.players.forEach(function(p,i){if(p.pid&&p.pid===pid)r=i;});return r;}
 /*@engine:begin snap*/
 function snapObj(phase,turn){
-  var o={v:1,ts:Date.now(),phase:phase,turn:turn||null,n:S.n,minFan:S.minFan,cap:S.cap,chars:S.chars,level:S.level,dealer:S.dealer,d0:S.d0||0,round:S.round,handNo:S.handNo,lian:S.lian,
+  var o={v:1,ts:Date.now(),phase:phase,turn:turn||null,n:S.n,minFan:S.minFan,cap:S.cap,chars:S.chars,level:S.level,dealer:S.dealer,d0:S.d0||0,round:S.round,quan:S.quan||1,handNo:S.handNo,lian:S.lian,
     cur:S.cur,wall:S.wall,discN:S.discN,last:S.last,pond:S.pond,hist:S.hist||[],
     result:(S.result&&S.result.type==='win')?{type:'win',winner:S.result.winner,multi:!!S.result.multi}:S.result?{type:'draw'}:null,
     players:S.players.map(function(p){return {id:p.id,name:p.name,human:p.human,score:p.score,level:p.level,hand:p.hand,melds:p.melds,flowers:p.flowers,discards:p.discards,taken:p.taken||{},wind:p.wind,drawn:p.drawn,pid:p.pid||'',baseName:p.baseName||'',away:!!p.away};})};
@@ -2004,7 +2007,7 @@ function resumeGame(){
   var o=U.saved;if(!validSave(o))return;
   U.role='solo';U.notice='';
   S.token++;S.asks={};S.ready={};S.call=null;
-  S.n=o.n;S.minFan=o.minFan;S.cap=o.cap==null?8:o.cap;U.cfg.cap=S.cap;S.chars=Array.isArray(o.chars)?o.chars.slice():['salt','salt','salt','salt'];S.level=o.level;S.dealer=o.dealer;S.d0=o.d0||0;S.round=o.round;S.handNo=o.handNo;S.lian=o.lian;
+  S.n=o.n;S.minFan=o.minFan;S.cap=o.cap==null?8:o.cap;U.cfg.cap=S.cap;S.chars=Array.isArray(o.chars)?o.chars.slice():['salt','salt','salt','salt'];S.level=o.level;S.dealer=o.dealer;S.d0=o.d0||0;S.round=o.round;S.quan=o.quan||1;S.handNo=o.handNo;S.lian=o.lian;
   S.wall=o.wall;S.discN=o.discN;S.last=o.last;S.cur=o.cur;S.hist=Array.isArray(o.hist)?o.hist:[];S.histWant={};
   S.pond=Array.isArray(o.pond)?o.pond:(function(){var a=[];o.players.forEach(function(p,i){p.discards.forEach(function(){a.push(i);});});return a;})();
   S.players=o.players.map(function(p){return {id:p.id,name:p.name,human:p.human,remote:false,score:p.score,level:p.level,hand:p.hand,melds:p.melds,flowers:p.flowers,discards:p.discards,taken:p.taken||{},wind:p.wind,drawn:p.drawn};});
@@ -2372,7 +2375,7 @@ function startGame(){
   }
   mem.forEach(function(m){if(plan.indexOf(m)<0)m.seat=-1;});
   if(U.cheat&&U.role!=='client'&&S.players[0])S.players[0].cheat=true;   /* 金手指開咗,新一場都保持 */
-  S.dealer=0;S.d0=0;S.round=0;S.handNo=1;S.lian=0;S.over=false;S.running=true;
+  S.dealer=0;S.d0=0;S.round=0;S.quan=1;S.handNo=1;S.lian=0;S.over=false;S.running=true;
   if(U.role==='solo')dropSave(true);
   if(U.role==='host'&&U.code)rememberRoom(U.code);
   U.screen='game';U.rules=false;U.modalHidden=false;
@@ -2412,7 +2415,7 @@ function nextHand(){
   var r=S.result;if(!S.over||!r)return;
   clearTimeout(S.nextT);S.nextAt=0;S.histWant={};
   if(r.type==='win'&&(r.winner===S.dealer||r.multi)){S.lian++;}   /* 莊家糊或者一炮多響先連莊;流局(無人糊)過庄 */
-  else{S.lian=0;S.dealer=(S.dealer+1)%S.n;if(S.dealer===(S.d0||0))S.round=(S.round+1)%4;}
+  else{S.lian=0;S.dealer=(S.dealer+1)%S.n;if(S.dealer===(S.d0||0)){S.round=(S.round+1)%4;S.quan=(S.quan||1)+1;}}
   S.handNo++;S.ready={};U.modalHidden=false;
   runGame();render();
 }
@@ -2431,7 +2434,7 @@ function pondList(){
 function buildView(seat){
   if(!S.running||!S.players.length)return null;
   var a=S.asks[seat];
-  return {me:seat,n:S.n,dealer:S.dealer,d0:S.d0||0,round:S.round,handNo:S.handNo,lian:S.lian,live:Math.max(0,S.wall.length),cur:S.cur,over:S.over,msg:S.msg,
+  return {me:seat,n:S.n,dealer:S.dealer,d0:S.d0||0,round:S.round,quan:S.quan||1,handNo:S.handNo,lian:S.lian,live:Math.max(0,S.wall.length),cur:S.cur,over:S.over,msg:S.msg,
     call:S.call?{i:S.call.i,text:S.call.text}:null,chars:(S.chars||[]).slice(0,4),evts:(S.evts||[]),wait:S.wait?{seat:S.wait.seat,key:S.wait.key,ch:(S.chars&&S.chars[S.wait.seat])||'salt'}:null,last:S.last,pond:pondList(),minFan:S.minFan,cap:S.cap,
     players:S.players.map(function(p,i){return {name:p.name+(p.offline?'(離線'+(p.offLeft?' '+p.offLeft+' 秒':'')+')':''),score:p.score,wind:p.wind,human:p.human,melds:p.melds,flowers:p.flowers,discards:p.discards,taken:p.taken||{},n:p.hand.length,
       hand:(i===seat||S.over)?p.hand:(S.players[seat].cheat||(U.debug&&seat===0&&!p.human&&U.role!=='client'))?p.hand.slice().sort(function(a,b){return a-b;}):null,drawn:i===seat?p.drawn:null};}),
@@ -2445,7 +2448,7 @@ function buildView(seat){
 /* 牌河屏用嘅公開資料:冇任何人嘅手牌(局終先公開) */
 function pondView(){
   if(!S.running||!S.players.length)return null;
-  return {n:S.n,dealer:S.dealer,round:S.round,handNo:S.handNo,lian:S.lian,live:Math.max(0,S.wall.length),cur:S.cur,over:S.over,
+  return {n:S.n,dealer:S.dealer,round:S.round,quan:S.quan||1,handNo:S.handNo,lian:S.lian,live:Math.max(0,S.wall.length),cur:S.cur,over:S.over,
     call:S.call?{i:S.call.i,text:S.call.text}:null,chars:(S.chars||[]).slice(0,4),evts:(S.evts||[]),wait:S.wait?{seat:S.wait.seat,key:S.wait.key,ch:(S.chars&&S.chars[S.wait.seat])||'salt'}:null,last:S.last,pond:pondList(),minFan:S.minFan,cap:S.cap,
     players:S.players.map(function(p){return {name:p.name,score:p.score,wind:p.wind,human:p.human,melds:p.melds,flowers:p.flowers,n:p.hand.length,hand:S.over?p.hand:null};}),
     result:S.over?S.result:null,cd:S.over&&S.nextAt?Math.max(0,S.nextAt-Date.now()):null};
@@ -2749,7 +2752,7 @@ function startTakeover(code,o,opt){
     var n=o.players.length;
     function rs(i){return (i-k+n)%n;}
     S.token++;S.asks={};S.ready={};S.call=null;
-    S.n=o.n;S.minFan=o.minFan;S.cap=U.cfg.cap;S.chars=Array.isArray(o.chars)?o.chars.slice():['salt','salt','salt','salt'];S.level=o.level;S.dealer=rs(o.dealer);S.d0=rs(o.d0||0);S.round=o.round;S.handNo=o.handNo;S.lian=o.lian;
+    S.n=o.n;S.minFan=o.minFan;S.cap=U.cfg.cap;S.chars=Array.isArray(o.chars)?o.chars.slice():['salt','salt','salt','salt'];S.level=o.level;S.dealer=rs(o.dealer);S.d0=rs(o.d0||0);S.round=o.round;S.quan=o.quan||1;S.handNo=o.handNo;S.lian=o.lian;
     S.wall=o.wall;S.discN=o.discN;S.last=o.last?{seat:rs(o.last.seat),t:o.last.t}:null;S.cur=rs(o.cur);
     S.histWant={};S.hist=(Array.isArray(o.hist)?o.hist:[]).map(function(r){   /* 座位轉咗,記錄入面嘅座位都要跟住轉 */
       var q={no:r.no,round:r.round,type:r.type,names:[],deltas:[]},j;
@@ -3377,7 +3380,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.05 #37';
+var VERSION='2026.12.11 #38';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -4122,6 +4125,7 @@ function draw(){
   drawOpps();drawMe();drawPond();drawTable();drawMid();drawDock();drawOverlay();drawFz();sfxWatch();chatDraw();apqDraw();chatLayer();qzLayer();xmasLayer();chatLog();evtShow();
   var pl=els.pond&&els.pond.querySelector('.pool');if(pl&&pl.scrollHeight>pl.clientHeight+2)pl.scrollTop=pl.scrollHeight;   /* 手機:牌河喺入面捲,自動跟住最新打出嗰隻 */
   document.body.classList.toggle('ingame',!!V);
+  var qt=document.getElementById('quanTag');if(qt){qt.hidden=!(V&&!V.dice&&V.quan);qt.textContent=V&&V.quan?'第 '+V.quan+' 圈':'';}
   var rt=document.getElementById('roomTag');if(rt){var rc=(U.role==='host'||U.role==='client')&&U.code&&V?U.code:'';rt.hidden=!rc;rt.textContent=rc?'房號 '+rc:'';}
   if(els.share)els.share.hidden=!((U.role==='host'&&U.code)||(U.role==='solo'&&V));
 }
