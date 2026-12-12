@@ -52,7 +52,7 @@ function startServerGame(){
     if(m){m.seat=i;S.players[i].pid=m.pid||'';}
   }
   NET.members.forEach(function(m){if(mem.indexOf(m)<0)m.seat=-1;});
-  S.dealer=0;S.d0=0;S.round=0;S.handNo=1;S.lian=0;S.over=false;S.running=true;
+  S.dealer=0;S.d0=0;S.round=0;S.quan=1;S.handNo=1;S.lian=0;S.over=false;S.running=true;
   U.screen='game';paused=false;pending=null;
   runFirst();render();
   return true;
@@ -64,7 +64,7 @@ function restore(o){
   S.token++;S.asks={};S.ready={};S.call=null;
   U.cfg.n=o.n;U.cfg.minFan=o.minFan;U.cfg.cap=o.cap==null?8:o.cap;U.cfg.level=o.level;
   setChars(o.chars);S.chars=U.chars.slice(0,4);
-  S.n=o.n;S.minFan=o.minFan;S.cap=U.cfg.cap;S.level=o.level;S.dealer=o.dealer;S.d0=o.d0||0;S.round=o.round;S.handNo=o.handNo;S.lian=o.lian;
+  S.n=o.n;S.minFan=o.minFan;S.cap=U.cfg.cap;S.level=o.level;S.dealer=o.dealer;S.d0=o.d0||0;S.round=o.round;S.quan=o.quan||1;S.handNo=o.handNo;S.lian=o.lian;
   S.wall=o.wall.slice();S.discN=o.discN;S.last=o.last?{seat:o.last.seat,t:o.last.t}:null;S.cur=o.cur;S.pond=(o.pond||[]).slice();
   S.players=o.players.map(function(q,i){
     var base=q.baseName||q.name;
