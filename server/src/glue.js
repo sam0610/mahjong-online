@@ -1,7 +1,8 @@
 /* ====== 伺服器版:冇畫面、冇房主座位,所有真人座位都係遠端連線 ====== */
 HOSTSEAT=0;
 U.role='host';U.debug=false;U.screen='lobby';
-var created=false,paused=false,pending=null,lastSnap=null,renderT=0,persistCb=null,roomCode='';
+var created=false,paused=false,pending=null,lastSnap=null,renderT=0,persistCb=null,winCb=null,roomCode='';
+HOOKS.win=function(r){if(winCb)winCb(r);};
 function Em(){var h={};return {on:function(e,f){(h[e]=h[e]||[]).push(f);return this;},emit:function(e,a){(h[e]||[]).slice().forEach(function(f){try{f(a);}catch(x){console.error(x);}});}};}
 function render(){if(renderT)return;renderT=setTimeout(function(){renderT=0;try{broadcast();}catch(e){console.error(e);}},25);}
 function myPid(){return '';}
@@ -150,6 +151,7 @@ return {
   },
   restore:restore,
   onPersist:function(f){persistCb=f;},
+  onWin:function(f){winCb=f;},
   makeConn:makeConn,
   accept:function(conn){onHostConn(conn);},
   usedAi:function(){return AI_USED.slice();},

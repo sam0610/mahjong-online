@@ -2,6 +2,7 @@ const DEFAULTS=["食糊黃", "鄧俄林壯", "戴對對", "詐糊查", "街市�
 const DEFAULT_PH=['哈囉','鳴鳴鳴','犀利','多謝','激死','嘩','多謝晒','唔駛客氣'];
 const PH_N=8,PH_LEN=12;
 const PW_HASH='3dae35a974004d9515fef8861fab0acb4d8774bfdf5b1fa29e9f0e27c0ed4b23';   // 還原用密碼嘅 SHA-256
+const HOF_N=50;
 const MAX=100,MIN=10,KEEP=100,GAME_TTL=7*24*3600*1000;
 const J=(o,st)=>new Response(JSON.stringify(o),{status:st||200,headers:{'content-type':'application/json'}});
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(s)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -38,6 +39,22 @@ export class Names{
       const pw=String(d.pw||'').trim();
       if(this.env.DEBUG_PW&&pw===String(this.env.DEBUG_PW).trim())return J({ok:true,debug:true});
       return pw===String(this.env.GAME_PW).trim()?J({ok:true,debug:false}):J({err:'密碼唔啱'},403);
+    }
+    if(op==='hofGet'){   /* 最高番數榜:公開讀取,唔回傳內部欄位(cheat) */
+      if(ip&&this.limited(ip,'hofg',60))return J({err:'太密,等一陣'},429);
+      const h=(await this.state.storage.get('hof'))||[];
+      return J({hof:h.map(x=>({name:x.name,fan:x.fan,limit:x.limit,items:x.items,self:x.self,ts:x.ts,src:x.src}))});
+    }
+    if(op==='hofAdd'){   /* 記錄一次食糊:房間伺服器內部呼叫(冇 IP)=房間;瀏覽器呼叫(有 IP)=單人 */
+      if(ip&&this.limited(ip,'hofa',20))return J({err:'太密,等一陣'},429);
+      const r=d.rec||{},nm=clean(r.name),fan=Math.floor(+r.fan);
+      if(!nm||!(fan>=1&&fan<=99))return J({err:'格式錯'},400);
+      const items=(Array.isArray(r.items)?r.items:[]).slice(0,14).map(y=>[String(y&&y[0]==null?'':y[0]).replace(/[\u0000-\u001f<>]/g,'').slice(0,8),Math.max(0,Math.min(99,Math.floor(+(y&&y[1])||0)))]).filter(y=>y[0]);
+      const rec={name:nm,fan,limit:!!r.limit,items,self:!!r.self,ts:Date.now(),src:ip?'solo':'room',cheat:!!r.cheat};
+      let h=(await this.state.storage.get('hof'))||[];
+      h.push(rec);h.sort((a,b)=>b.fan-a.fan||a.ts-b.ts);h=h.slice(0,HOF_N);
+      await this.state.storage.put('hof',h);
+      return J({ok:true,rank:h.indexOf(rec)+1});
     }
     if(op==='games'||op==='gameSet'||op==='gameDrop'){   /* 「我嘅牌局」:名 → 房號 索引(私人遊戲,唔使密碼) */
       if(ip&&this.limited(ip,'game',60))return J({err:'太密,等一陣'},429);

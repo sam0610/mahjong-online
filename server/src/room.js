@@ -9,6 +9,7 @@ export class Room{
     this.socks=new Map();          // ws -> {conn,last}
     this.pending=null;this.saveT=null;this.pingT=null;
     this.eng.onPersist((snap,now)=>this.persist(snap,now));
+    this.eng.onWin(r=>this.hof(r));
     state.blockConcurrencyWhile(async()=>{
       const snap=await state.storage.get('snap');
       if(snap&&Date.now()-snap.ts<TTL)this.eng.restore(snap);
@@ -34,6 +35,11 @@ export class Room{
     this.idxKey=key;this.idxAt=now;
     ns.get(ns.idFromName('global')).fetch('https://names/names',{method:'POST',body:JSON.stringify({op:'gameSet',code:this.code,names})}).catch(()=>{});
   }
+  /* 食糊 → 記入全站最高番數榜(Names DO) */
+  hof(r){
+    const ns=this.env.NAMES;if(!ns||!r)return;
+    ns.get(ns.idFromName('global')).fetch('https://names/names',{method:'POST',body:JSON.stringify({op:'hofAdd',rec:r})}).catch(()=>{});
+  }
   async alarm(){
     if(this.socks.size)return;
     await this.wipe();
@@ -47,6 +53,7 @@ export class Room{
     this.idxKey='';
     this.eng=createEngine();
     this.eng.onPersist((snap,now)=>this.persist(snap,now));
+    this.eng.onWin(r=>this.hof(r));
   }
   /* 刪除房間:通知所有人,關閉連線,清走一切 */
   async destroy(){

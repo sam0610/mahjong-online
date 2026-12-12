@@ -29,6 +29,29 @@ body{background-color:var(--bg);background-image:radial-gradient(900px 420px at 
 button{font:inherit;color:inherit}
 .app{max-width:1040px;margin:0 auto;display:grid;gap:10px}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 最高番數榜 */
+@media (max-width:899px),(max-height:559px){.hofbtn{padding:0 9px}.hofbtn .hw{display:none}}
+.sheet.hof{width:min(560px,100%)}
+.sheet.hof h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hof .flt{display:flex;gap:6px;flex-wrap:wrap}
+.hof .flt button{font:700 13px var(--sans);border:1px solid var(--line-2);border-radius:99px;padding:6px 13px;background:var(--surface);color:var(--ink);cursor:pointer}
+.hof .flt button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hof .pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end}
+.hof .pod>div{border-radius:14px;text-align:center;padding:12px 6px;color:#fff;min-width:0}
+.hof .pod .p1{background:linear-gradient(#e8b92f,#c98b12);padding:20px 6px}.hof .pod .p2{background:linear-gradient(#aab4bc,#7e8a94)}.hof .pod .p3{background:linear-gradient(#c88a4f,#9a622d)}
+.hof .pod b{display:block;font:900 28px var(--mono)}.hof .pod span{font:700 13px var(--sans);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hof .pod i{display:block;font:11px var(--sans);font-style:normal;opacity:.95;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hof .hrow{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line-2)}
+.hof .hrk{font:900 17px var(--mono);color:#8a98a0;text-align:center}
+.hof .hrow.r1 .hrk{color:#d9a21b}.hof .hrow.r2 .hrk{color:#8f9aa3}.hof .hrow.r3 .hrk{color:#b8743a}
+.hof .hnm{font:800 15px var(--sans)}.hof .hdt{font:12px var(--mono);color:var(--muted);font-weight:400}
+.hof .htags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.hof .htg{font:700 11px/1 var(--sans);color:#fff;border-radius:99px;padding:4px 8px;background:#2f8f5b}
+.hof .htg.a{background:#d9432d}.hof .htg.b{background:#d9822b}.hof .htg.c{background:#0a7f9c}
+.hof .hfan{font:900 24px var(--mono);color:#d9432d;text-align:right;line-height:1}.hof .hfan small{display:block;font:700 11px var(--sans);color:#8a98a0;margin-top:3px}
+.hof .hempty{text-align:center;color:var(--muted);padding:24px 0}
+.hofnew{background:linear-gradient(90deg,#fff4d6,#ffe9a8);border:1px solid #e8b92f;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;font:800 15px var(--sans);color:#8a5a00;cursor:pointer}
+.hofnew b{font:900 22px var(--mono);color:#d9432d}.hofnew u{margin-left:auto;font:600 13px var(--sans);text-decoration:none}
+@media (max-width:899px),(max-height:559px){.ov.hofov{align-items:end;padding:0}.ov.hofov .sheet.hof{width:100%;border-radius:16px 16px 0 0;max-height:82vh}}
 .quantag{background:#c23b2a;color:#fff;border-radius:10px;padding:0 14px;height:34px;display:inline-flex;align-items:center;font-weight:800;font-size:15px;letter-spacing:2px;white-space:nowrap}
 @media (max-width:899px),(max-height:559px){.quantag{height:28px;padding:0 8px;font-size:12.5px;letter-spacing:1px;border-radius:8px}}
 .top h1{margin:0 8px 0 0;font:900 20px/1 var(--sans);letter-spacing:.22em}
@@ -934,6 +957,7 @@ html[data-xmas] .sheet.setup .btn.pri{background:#c8312b;border-color:#c8312b}
     <h1><svg class="logo" width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#14613f"/><g transform="rotate(-6 50 50)"><rect x="24" y="12" width="52" height="76" rx="9" fill="#fbfaf4"/><path d="M24 76H76V79a9 9 0 0 1-9 9H33a9 9 0 0 1-9-9Z" fill="#2f8f55"/><rect x="36" y="33" width="28" height="22" rx="2" fill="none" stroke="#c4432a" stroke-width="5.5"/><path d="M50 24V64" stroke="#c4432a" stroke-width="5.5" stroke-linecap="round"/></g></svg>港式麻雀</h1>
     <span class="roomtag" id="roomTag" hidden></span>
     <span class="sp"></span>
+    <button class="btn sm hofbtn" data-act="hof" aria-label="最高番數榜">🏆<span class="hw">榜</span></button>
     <span class="quantag" id="quanTag" hidden></span>
     <button class="btn sm" data-act="settings">設定</button>
     <button class="btn sm" data-act="setup">離開</button>
@@ -2210,6 +2234,11 @@ function histPush(){
   }
   S.hist.push(o);if(S.hist.length>200)S.hist.shift();
 }
+function hofRec(w,ev,self){   /* 食糊報告(真人先記):伺服器 / 單人各自掛 HOOKS.win;金手指都記,但唔喺榜面顯示 */
+  try{var p=S.players[w];if(!p||!p.human||!HOOKS.win)return;
+    HOOKS.win({name:String(p.baseName||p.name),fan:ev.fan,limit:!!ev.limit,items:(ev.items||[]).map(function(y){return [y[0],y[1]];}),self:!!self,cheat:!!p.cheat});
+  }catch(e){}
+}
 function endWin(w,from,ev,self,tile){
   var P=S.players,base=payFull(ev.fan),deltas=P.map(function(){return 0;});
   if(!self){P[from].discards.pop();S.pond.pop();P[w].hand.push(tile);}
@@ -2220,6 +2249,7 @@ function endWin(w,from,ev,self,tile){
   S.over=true;S.ready={};armNext();S.winTile=tile;S.last=null;S.result={type:'win',winner:w,from:from,self:self,ev:ev,deltas:deltas,tile:tile};
   S.msg=P[w].name+(self?' 自摸':' 食糊');
   histPush();
+  hofRec(w,ev,self);
   callout(w,self?'自摸':'胡');
   evt(w,self?'zimo':'hu');if(!self)evt(from,'fang');
   snapshot('over');
@@ -2406,6 +2436,7 @@ function endWinMulti(wins,from,tile){   /* 一炮多響:出銃嗰家逐個賠足
   S.result={type:'win',winner:wins[0].seat,from:from,self:false,ev:wins[0].ev,deltas:deltas,tile:tile,wins:wins,multi:true};
   S.msg=wins.map(function(x){return P[x.seat].name;}).join('、')+' 食糊(一炮'+(wins.length>2?'三':'雙')+'響)';
   histPush();
+  wins.forEach(function(x){hofRec(x.seat,x.ev,false);});
   callout(wins[0].seat,'胡');
   wins.forEach(function(x){evt(x.seat,'hu');});evt(from,'fang');
   snapshot('over');
@@ -3380,7 +3411,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.11 #38';
+var VERSION='2026.12.12 #39';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -3433,6 +3464,7 @@ function setupHTML(){
     '<div class="step"><h4><i>2</i>點樣玩</h4><div class="card">'+
       '<button class="btn pri block" data-act="solo">單人對電腦</button>'+
       '<button class="btn block" data-act="host"'+(ok?'':' disabled')+'>開房同朋友打</button>'+
+      '<button class="btn block" data-act="hof">🏆 最高番數榜</button>'+
       '<hr class="hr"><div class="opts"><input class="inp code" id="roomcode" maxlength="8" autocomplete="off" placeholder="輸入房號加入" value="'+esc(U.roomInput)+'"><button class="btn" data-act="join"'+(ok?'':' disabled')+'>加入</button></div>'+
       (ok?'<p class="note">開房後座位唔夠人會由電腦補上。</p>':'<p class="note">多人對戰要用 GitHub Pages 版(要連到互聯網)。</p>')+
     '</div></div>'+
@@ -3537,6 +3569,7 @@ function resultHTML(pond){
          '<div class="bigfan"><span>共 '+(ev.limit?'滿貫':ev.fan+' 番')+'</span><em><span class="pos">+</span><b class="cu" data-to="'+gain+'">'+gain+'</b></em></div>';
     });
   }
+  if(!pond&&U.hofRank)h+='<div class="hofnew" data-act="hof">🏆 打入歷史榜第 <b>'+U.hofRank+'</b> 名!<u>睇榜 ›</u></div>';
   h+='<div class="pay">'+P.map(function(p,i){
     var d=r.deltas?r.deltas[i]:0,av='';
     if(r.type==='win'&&V.chars&&V.chars.length&&U.role!=='solo'){
@@ -3549,6 +3582,51 @@ function resultHTML(pond){
   var humans=P.filter(function(p){return p.human;}).length,mine=V.ready.indexOf(V.me)>=0;
   h+='<div class="opts">'+(mine?'<button class="btn" disabled>等緊其他玩家 ('+V.ready.length+' / '+humans+')</button>':'<button class="btn pri" data-act="next">下一局</button>')+'<button class="btn" data-act="hideModal">睇牌桌</button></div><p class="note cdn" data-cd style="text-align:center;margin:8px 0 0">'+cdText()+'</p></div></div>';
   return h;
+}
+/* ---------- 最高番數榜(全站共用,存喺 Cloudflare Names DO) ---------- */
+var HOF={list:null,filter:'all',busy:false,err:''};
+function hofDate(ts){var d=new Date(ts+8*3600000);return d.toISOString().slice(0,10).replace(/-/g,'.');}
+function hofLoad(cb){
+  var u=namesUrl();if(!u){HOF.err='連唔到伺服器';render();return;}
+  HOF.busy=true;
+  fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'hofGet'})}).then(function(r){return r.json();}).then(function(j){
+    HOF.busy=false;HOF.err='';if(j&&Array.isArray(j.hof))HOF.list=j.hof;else HOF.err=(j&&j.err)||'讀唔到';
+    if(cb)cb();render();
+  }).catch(function(){HOF.busy=false;HOF.err='連唔到伺服器';render();});
+}
+function hofTag(y){var f=y[1];return '<span class="htg '+(f>=7?'a':f>=3?'b':f>=2?'c':'')+'">'+esc(y[0])+(f?' '+f:'')+'</span>';}
+function hofRow(d,i){
+  return '<div class="hrow r'+(i+1)+'"><div class="hrk">'+(i+1)+'</div><div><div class="hnm">'+esc(d.name)+' <span class="hdt">· '+hofDate(d.ts)+' · '+(d.self?'自摸':'出銃')+(d.src==='solo'?' · 單人':'')+'</span></div><div class="htags">'+d.items.map(hofTag).join('')+'</div></div><div class="hfan">'+d.fan+'<small>'+(d.limit?'滿貫':'番')+'</small></div></div>';
+}
+function hofHTML(){
+  var L=HOF.list,f=HOF.filter,mon=hofDate(Date.now()).slice(0,7);
+  var h='<div class="ov hofov"><div class="sheet hof"><h2>🏆 最高番數榜<button class="btn sm" data-act="hofClose">關閉</button></h2>';
+  if(!L){h+='<div class="hempty">'+(HOF.err?esc(HOF.err):'載入中…')+'</div></div></div>';return h;}
+  var a=L.filter(function(d){return f==='all'||(f==='self'&&d.self)||(f==='fang'&&!d.self)||(f==='mon'&&hofDate(d.ts).slice(0,7)===mon);});
+  h+='<div class="flt">'+[['all','全部'],['self','自摸'],['fang','出銃'],['mon','本月']].map(function(x){return '<button class="'+(f===x[0]?'on':'')+'" data-act="hofF" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
+  if(!a.length){h+='<div class="hempty">暫時未有記錄</div>';}
+  else{
+    var start=0;
+    if(a.length>=3){
+      var pc=function(d,c,k){return '<div class="'+c+'"><span>'+k+esc(d.name)+'</span><b>'+d.fan+'</b><i>'+d.items.map(function(y){return esc(y[0]);}).join('·')+'</i></div>';};
+      h+='<div class="pod">'+pc(a[1],'p2','')+pc(a[0],'p1','👑 ')+pc(a[2],'p3','')+'</div>';start=3;
+    }
+    h+='<div>'+a.slice(start).map(function(d,i){return hofRow(d,i+start);}).join('')+'</div>';
+  }
+  return h+'<p class="note" style="margin:0">只記錄真人食糊 · 最多保留 50 條</p></div></div>';
+}
+/* 食糊後:查下自己有冇打入榜,有就喺結果畫面出名次 */
+function hofCheck(){
+  var r=V&&V.result;if(!r||r.type!=='win'||U.role==='pond')return;
+  var ws=(r.wins&&r.wins.length)?r.wins:[{seat:r.winner}];
+  if(!ws.some(function(x){return x.seat===V.me;}))return;
+  var key=(V.handNo||0)+'|'+r.winner+'|'+(V.players&&V.players[V.me]&&V.players[V.me].score);
+  if(U.hofKey===key)return;U.hofKey=key;U.hofRank=0;
+  var t0=Date.now()-60000,nm=String(V.players[V.me].name||'').replace(/\(電腦\)$/,'');
+  setTimeout(function(){hofLoad(function(){
+    var L=HOF.list||[];
+    for(var i=0;i<L.length;i++){if(L[i].ts>=t0&&L[i].name===nm){U.hofRank=i+1;break;}}
+  });},1800);
 }
 var TILE_NAMES=['米白(預設)','粉彩'];
 function setTileTheme(i){i=+i||0;if(i>1)i=0;U.tile=i;if(i)document.documentElement.setAttribute('data-tile',i);else document.documentElement.removeAttribute('data-tile');try{localStorage.setItem('mj_tile',i);}catch(e){}}
@@ -3744,6 +3822,10 @@ function chatShow(m){
   chatLayer();chatLog();
 }
 HOOKS.chatLocal=chatShow;
+HOOKS.win=function(r){   /* 單人局喺自己部機行:食糊就報上伺服器榜(房間局由房間伺服器報) */
+  if(U.role!=='solo')return;var u=namesUrl();if(!u)return;
+  try{fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'hofAdd',rec:r})}).catch(function(){});}catch(e){}
+};
 function chatAnchor(sd){   /* 闊屏用 #tbl .tchip,窄屏用 #opps .sh:攞到有尺寸嗰個 */
   var q=['#tbl .tchip[data-seat="'+sd+'"]','#opps [data-seat="'+sd+'"] .sh'],i,el,r;
   for(i=0;i<q.length;i++){el=document.querySelector(q[i]);if(el){r=el.getBoundingClientRect();if(r.width||r.height)return el;}}
@@ -4019,7 +4101,8 @@ function apqDraw(){
 }
 function drawOverlay(){
   var h='';
-  if(U.joinGate)h=gateHTML();
+  if(U.hofOpen)h=hofHTML();
+  else if(U.joinGate)h=gateHTML();
   else if(U.ap&&V&&!V.over)h=U.apAdv?apAdvHTML():apHTML();
   else if(U.settings&&U.phOpen&&!U.renaming)h=phHTML();
   else if(U.settings&&U.nlOpen&&!U.renaming)h=nameListHTML();
@@ -4033,7 +4116,7 @@ function drawOverlay(){
   else if(U.share&&(U.role==='host'||U.pondOnly))h=shareHTML();
   else if(U.screen==='setup')h=setupHTML();
   else if(U.screen==='lobby')h=lobbyHTML();
-  else if(V&&V.over&&V.result&&!U.modalHidden)h=resultHTML();
+  else if(V&&V.over&&V.result&&!U.modalHidden){hofCheck();h=resultHTML();}
   if(els.overlay.getAttribute('data-h')===h&&U.screen!=='x')return;
   els.overlay.setAttribute('data-h',h);
   els.overlay.innerHTML=h;
@@ -4195,6 +4278,9 @@ function handleAct(act,b){
   }
   else if(act==='phReset'){var ppw=document.getElementById('phpw');phCall({op:'phReset',pw:ppw?ppw.value:''},'已還原預設');if(ppw)ppw.value='';}
   else if(act==='phBack'){U.phOpen=false;U.phDraft=null;U.phDirty=false;U.phMsg='';render();}
+  else if(act==='hof'){U.hofOpen=true;HOF.filter='all';render();hofLoad();}
+  else if(act==='hofClose'){U.hofOpen=false;render();}
+  else if(act==='hofF'){HOF.filter=b.getAttribute('data-v')||'all';render();}
   else if(act==='rules'){U.rules=true;render();}
   else if(act==='closeRules'){U.rules=false;render();}
   else if(act==='tiles'){U.tiles=true;render();}
