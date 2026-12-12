@@ -3412,7 +3412,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.12 #40';
+var VERSION='2026.12.12 #41';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -3618,13 +3618,16 @@ function hofHTML(){
 }
 /* 食糊後:查下自己有冇打入榜,有就喺結果畫面出名次 */
 function hofCheck(){
-  var r=V&&V.result;if(!r||r.type!=='win'||U.role==='pond')return;
+  var r=V&&V.result;if(!r||U.role==='pond')return;
+  var me=V.players&&V.players[V.me];
+  var key=(V.handNo||0)+'|'+r.type+'|'+r.winner+'|'+(me&&me.score);
+  if(U.hofKey===key)return;U.hofKey=key;U.hofRank=0;   /* 每局重置,免得上一局嘅名次帶過嚟 */
+  if(r.type!=='win'||!me)return;
   var ws=(r.wins&&r.wins.length)?r.wins:[{seat:r.winner}];
   if(!ws.some(function(x){return x.seat===V.me;}))return;
-  var key=(V.handNo||0)+'|'+r.winner+'|'+(V.players&&V.players[V.me]&&V.players[V.me].score);
-  if(U.hofKey===key)return;U.hofKey=key;U.hofRank=0;
-  var t0=Date.now()-60000,nm=String(V.players[V.me].name||'').replace(/\(電腦\)$/,'');
+  var t0=Date.now()-60000,nm=String(me.name||'').replace(/\(電腦\)$/,'');
   setTimeout(function(){hofLoad(function(){
+    if(U.hofKey!==key)return;
     var L=HOF.list||[];
     for(var i=0;i<L.length;i++){if(L[i].ts>=t0&&L[i].name===nm){U.hofRank=i+1;break;}}
   });},1800);
