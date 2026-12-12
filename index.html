@@ -899,6 +899,7 @@ body.pondmode .sheet{color:var(--ink)}
 /* ---------- 聖誕主題版面(html[data-xmas];設定 → 聖誕主題 開/閂)。牌枱裝飾畫喺 #xmasL(墊喺牌底),位置由 XDECO 決定 ---------- */
 #xmasL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;background:linear-gradient(rgba(150,170,190,.18),rgba(150,170,190,.18)),url(img/xmas-deco/bg.webp) repeat center/420px auto}
 #xmasT{position:fixed;z-index:5;pointer-events:none}
+html[data-xmas] .tpool{position:relative;z-index:6}   /* 牌河(白底)喺中間擺設上面:牌多嘅時候擺設會被牌河壓住,唔會遮牌 */
 #xmasL img,#xmasT img{position:absolute;display:block;height:auto;max-width:none}
 html[data-xmas]{background:var(--bg) radial-gradient(900px 420px at 50% -10%,#ffffff 0,rgba(236,239,243,0) 70%) no-repeat}
 html[data-xmas] body{background:transparent}
@@ -3411,7 +3412,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.12 #39';
+var VERSION='2026.12.12 #40';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
