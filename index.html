@@ -1999,7 +1999,6 @@ function roomDel(code){
 }
 function rememberRoom(code){try{localStorage.setItem(ROOM_KEY,JSON.stringify({c:code,t:Date.now()}));}catch(e){}}
 function forgetRoom(){try{localStorage.removeItem(ROOM_KEY);}catch(e){}}
-function lastRoom(){try{var o=JSON.parse(localStorage.getItem(ROOM_KEY)||'null');return (o&&o.c&&Date.now()-o.t<ROOM_TTL)?o.c:'';}catch(e){return '';}}
 function roomPidIdx(o,pid){var r=-1;if(pid)o.players.forEach(function(p,i){if(p.pid&&p.pid===pid)r=i;});return r;}
 /*@engine:begin snap*/
 function snapObj(phase,turn){
@@ -3412,7 +3411,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.13 #43';
+var VERSION='2026.12.13 #44';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -3455,7 +3454,7 @@ function setupHTML(){
     tl.map(function(t,i){return '<span class="ht" style="transform:translateY('+lift[i]+'px) rotate('+rot[i]+'deg)">'+tileEl(t,'')+'</span>';}).join('')+'</div></div>';
   return '<div class="ov setupov">'+hero+'<div class="sheet setup"><div class="shead">'+tileEl(27,'')+'<div><h2>港式麻雀</h2><p>你坐東位 · 144 隻牌(連花牌)</p></div></div>'+
     (U.notice?'<p class="warn">'+esc(U.notice)+'</p>':'')+
-    '<div id="mygames">'+gamesHTML()+'</div>'+savedHTML()+(lastRoom()&&netOK()?'<div class="resume"><b>返回房間 '+esc(lastRoom())+'</b><span>房主走咗都唔緊要,你可以入翻去繼續</span><div class="opts"><button class="btn pri" data-act="rejoinRoom">返回房間</button></div></div>':'')+
+    '<div id="mygames">'+gamesHTML()+'</div>'+savedHTML()+
     '<div class="step"><h4><i>1</i>牌局設定</h4><div class="card">'+
       '<div><span class="lab">你嘅名(多人對戰用)</span><div class="opts"><input class="inp" id="pname" maxlength="8" autocomplete="off" placeholder="例如:阿強" value="'+esc(U.name)+'"></div></div>'+
       '<div><span class="lab">座位數</span>'+chipRow('cfgN',[2,3,4],c.n,function(v){return v+' 人';})+'</div>'+
@@ -4237,11 +4236,10 @@ function handleAct(act,b){
   else if(act==='host')needPw(hostOpen);
   else if(act==='join')joinRoom();
   else if(act==='startRoom'){if(U.role==='host'&&!S.running&&U.code&&!U.resuming)startGame();else if(U.role==='client'&&NET.conn){safeSend(NET.conn,{t:'start',chars:U.chars.slice(0,4)});}}
-  else if(act==='leave'||act==='setup'){U.rejoin='';if(U.resuming){U.resuming='';}forgetRoom();leaveAll();U.notice='';render();}
+  else if(act==='leave'||act==='setup'){U.rejoin='';if(U.resuming){U.resuming='';}forgetRoom();leaveAll();U.notice='';render();fetchGamesSoon();}
   else if(act==='delRoom'){delRoom();}
   else if(act==='delGame'){delSavedGame(v);}
   else if(act==='joinGame'){if(v){U.roomInput=v;joinRoom();}}
-  else if(act==='rejoinRoom'){var lr=lastRoom();if(lr){U.roomInput=lr;U.rejoin=lr;U.rejoinN=0;joinRoom();scheduleTakeover(lr);}}
   else if(act==='copy'){
     var link=location.origin+location.pathname+'?room='+U.code;
     try{navigator.clipboard.writeText(link).then(function(){U.copied=true;render();},function(){});}catch(e){}
