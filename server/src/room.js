@@ -85,6 +85,7 @@ export class Room{
       this.eng.setCode(path.split('/').slice(-2)[0].toUpperCase());this.code=path.split('/').slice(-2)[0].toUpperCase();
       if(!this.eng.exists())return J({err:'搵唔到呢間房(可能已經過期)'},404);
       if(!this.eng.hasName(d.name))return J({err:'呢間房冇你個名'},403);
+      if(!this.eng.isOwnerName(d.name))return J({err:'只有房主可以刪除房間'},403);
       await this.destroy();return J({ok:true});
     }
     if(req.headers.get('Upgrade')!=='websocket')return new Response('websocket only',{status:426});

@@ -33,5 +33,6 @@ assert(eng.isOwner(A2.conn),'座位 0 係房主');
 assert(!eng.isOwner(B.conn),'乙唔係房主');
 assert(!eng.isOwner(X.conn),'未入到房嘅唔係房主');
 assert(eng.hasName('甲')&&eng.hasName('乙')&&!eng.hasName('丙'),'hasName 淨係認局入面嘅真人');
+assert(eng.isOwnerName('甲')&&!eng.isOwnerName('乙')&&!eng.isOwnerName('丙')&&!eng.isOwnerName(''),'isOwnerName 淨係認座位 0');
 console.log('games OK');
 process.exit(0);

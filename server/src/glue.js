@@ -178,6 +178,11 @@ return {
     name=String(name||'').trim().slice(0,8);if(!name)return false;
     return S.players.some(function(p){return p.pid&&(p.baseName||p.name)===name;})||NET.members.some(function(m){return m.name===name;});
   },
+  isOwnerName:function(name){   /* 呢個名係咪房主(用嚟由「我嘅牌局」刪房):局中係座位 0 嗰個真人,未開局係第一個入房嘅人 */
+    name=String(name||'').trim().slice(0,8);if(!name)return false;
+    if(S.running){var p=S.players&&S.players[0];return !!(p&&p.pid&&(p.baseName||p.name)===name);}
+    return !!(NET.members[0]&&NET.members[0].name===name);
+  },
   idle:function(){return !connected().length;},
   info:function(){return {code:roomCode,created:created,running:S.running,paused:paused,members:NET.members.length,hand:S.handNo,cur:S.cur};},
   _S:S,_NET:NET,_eval:function(p,ctx){return evalWin(p,ctx);},_pay:function(f,self){return self?paySelf(f):payFull(f);},
