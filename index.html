@@ -1964,7 +1964,7 @@ function takeover(seat){
 var FB_CONFIG={apiKey:'AIzaSyDnY1uRvkMvuPbcgEBuAOCadppylg51Aps',authDomain:'game-online-aa5d2.firebaseapp.com',databaseURL:'https://game-online-aa5d2-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'game-online-aa5d2',storageBucket:'game-online-aa5d2.firebasestorage.app',messagingSenderId:'401530397913',appId:'1:401530397913:web:fe0d1475e4cf10233b4ac8'};
 var SAVE_KEY='mj_save_v1';
 /* ---------- 房間牌局存雲端:房主斷線,其他玩家可以接手做主機,或者隨時用房號入翻去 ---------- */
-var ROOM_KEY='mj_room_v1',ROOM_TTL=43200000;
+var ROOM_KEY='mj_room_v1',ROOM_TTL=7*24*3600*1000;
 function roomKey(code){return ('MJRMRMKS'+String(code||'').toUpperCase()+'RMKSRMKS').slice(0,16);}
 var roomBusy=false,roomPend=null;
 function fbStatePut(code,o){
@@ -3412,7 +3412,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.12 #42';
+var VERSION='2026.12.13 #43';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
