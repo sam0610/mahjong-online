@@ -1850,6 +1850,7 @@ function tgtLocks(melds){   /* 已經上 / 碰咗啲咩,決定邊啲選項用唔
 function fixTarget(T,melds){
   var o={shape:T&&T.shape==='pairs'?'pairs':'free',color:T&&(T.color==='half'||T.color==='pure')?T.color:'any',
     suit:T&&(T.suit===0||T.suit===1||T.suit===2)?T.suit:1,strict:!T||T.strict!==false,warn:!T||T.warn!==false,adv:cleanAdv(T&&T.adv)};
+  if(T&&typeof T.name==='string'&&T.name.trim())o.name=T.name.trim().slice(0,8);
   var L=tgtLocks(melds);
   if(L.noPairs)o.shape='free';
   if(L.suit>=0)o.suit=L.suit;
@@ -3416,7 +3417,7 @@ applyXmas();
 function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.19 #47';
+var VERSION='2026.12.19 #48';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -4009,7 +4010,8 @@ function phHTML(){
 var TGT_PRESETS=[{shape:'free',color:'any',suit:1,strict:true,warn:true},{shape:'pairs',color:'any',suit:1,strict:true,warn:true},{shape:'free',color:'half',suit:1,strict:true,warn:true},{shape:'free',color:'pure',suit:0,strict:true,warn:true}];
 var SUITN=['萬','筒','索'];
 function tgtCopy(c){return JSON.parse(JSON.stringify(c));}
-function tgtLabel(c,full){   /* 預設名唔帶花色;full = 代打中顯示,連主花色 */
+function tgtLabel(c,full){   /* 預設名唔帶花色;full = 代打中顯示,連主花色;自訂咗名就用自訂名 */
+  if(c&&c.name)return c.name;
   var a=c.shape==='pairs'?'對對糊':'',b=c.color==='half'?'混一色':c.color==='pure'?'清一色':'';
   if(!a&&!b)return '隨便食';
   var sf=b&&full?'·'+SUITN[c.suit]:'';
@@ -4046,7 +4048,8 @@ function apSend(tgt){   /* 開 / 轉代打:目標隨訊息送去房主(房主自
 function apDraftFix(){return fixTarget(U.apDraft||TGT_PRESETS[0],myMelds());}
 function apSaveDraft(){   /* 同名(目標一樣)嘅預設就覆蓋,否則新增一組,唔會洗走原本嘅預設 */
   var st=tgtStore(),c=fixTarget(U.apDraft,[]),l=tgtLabel(c),i;
-  for(i=0;i<st.list.length;i++)if(tgtLabel(st.list[i])===l)break;
+  if(c.name&&U.apCur>=0&&U.apCur<st.list.length)i=U.apCur;   /* 有自訂名:直接覆蓋選中嘅嗰組 */
+  else for(i=0;i<st.list.length;i++)if(tgtLabel(st.list[i])===l)break;
   if(i>=st.list.length&&st.list.length>=12)i=U.apCur;   /* 最多 12 組 */
   st.list[i]=c;st.cur=i;U.apCur=i;tgtSave(st);
 }
@@ -4054,6 +4057,7 @@ function apHTML(){
   var d=U.apDraft||tgtCopy(TGT_PRESETS[0]),T=apDraftFix(),L=tgtLocks(myMelds()),st=tgtStore(),me=V.players[V.me];
   var h='<div class="ov"><div class="sheet apsheet"><div class="row"><div style="flex:1"><h2 style="margin:0">電腦代打設定</h2><div class="note">揀好目標,電腦代打就會死跟,唔會自己轉牌路。可以存幾組預設,牌局中隨時切換。</div></div><button class="chbtn xb chatp-x" data-act="apClose" aria-label="關閉" style="width:36px;height:36px;border:0;border-radius:8px;background:var(--surface-2);cursor:pointer">✕</button></div>';
   h+='<div class="row"><b>預設</b>'+st.list.map(function(c,i){return '<button class="chip pre'+(i===U.apCur?' on':'')+'" data-act="apPre" data-i="'+i+'">'+esc(tgtLabel(c))+'</button>';}).join('')+'<button class="chip pre" data-act="apNew" style="border-style:dashed">+ 新增</button>'+(st.list.length>1?'<button class="chip pre" data-act="apDel" aria-label="刪除呢組預設" style="border-style:dashed;color:var(--muted)">刪除</button>':'')+'</div>';
+  h+='<div class="row"><b>預設名</b><input class="inp" id="apname" maxlength="8" autocomplete="off" placeholder="自訂名(最多 8 字,留空就用牌型名)" value="'+esc(d.name||'')+'" style="flex:1;min-width:0"></div>';
   if(me.melds.length){
     var reasons=[];
     if(L.noPairs)reasons.push('你已經上過牌,對對糊做唔到');
@@ -4340,7 +4344,7 @@ function handleAct(act,b){
   else if(act==='apQuickTog'){U.apQuick=!U.apQuick;draw();}
   else if(act==='apSwitch'){var sw=tgtStore(),sc=tgtCopy(sw.list[+b.getAttribute('data-i')]);sw.cur=+b.getAttribute('data-i');tgtSave(sw);sc.suit=V.tgt&&V.tgt.suit!=null?V.tgt.suit:bestSuit();U.apQuick=false;apSend(sc);draw();}
   else if(act==='apPre'){var pr=tgtStore(),ks=U.apDraft?U.apDraft.suit:bestSuit();U.apCur=+b.getAttribute('data-i');U.apDraft=tgtCopy(pr.list[U.apCur]);U.apDraft.suit=ks;U.apMsg='';render();}
-  else if(act==='apNew'){var pn=tgtStore();pn.list.push(tgtCopy(U.apDraft||TGT_PRESETS[0]));pn.cur=pn.list.length-1;tgtSave(pn);U.apCur=pn.cur;render();}
+  else if(act==='apNew'){var pn=tgtStore(),nc=tgtCopy(U.apDraft||TGT_PRESETS[0]);delete nc.name;U.apDraft=nc;pn.list.push(tgtCopy(nc));pn.cur=pn.list.length-1;tgtSave(pn);U.apCur=pn.cur;render();}
   else if(act==='apDel'){var pd3=tgtStore();if(pd3.list.length>1){pd3.list.splice(U.apCur,1);pd3.cur=Math.min(U.apCur,pd3.list.length-1);tgtSave(pd3);U.apCur=pd3.cur;U.apDraft=tgtCopy(pd3.list[pd3.cur]);}render();}
   else if(act==='apShape'){U.apDraft=apDraftFix();U.apDraft.shape=v;render();}
   else if(act==='apColor'){U.apDraft=apDraftFix();U.apDraft.color=v;render();}
@@ -4446,6 +4450,7 @@ document.addEventListener('change',function(e){
 function onInput(e){
   var id=e.target&&e.target.id;
   if(id==='pname'){U.name=e.target.value;try{localStorage.setItem('mj_name',U.name);}catch(x){}fetchGamesSoon();}
+  else if(id==='apname'){if(U.apDraft)U.apDraft.name=e.target.value.slice(0,8);}
   else if(id==='newname'){U.nameDraft=e.target.value;}
   else if(id==='roomcode'){U.roomInput=e.target.value.toUpperCase();}
   else if(id==='chatmy0'||id==='chatmy1'){var md=U.myDraft||myPhrases();md[+id.slice(-1)]=e.target.value;U.myDraft=md;}
