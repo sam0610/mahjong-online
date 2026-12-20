@@ -34,7 +34,7 @@ header h1{font-size:17px;margin:0}select,input,textarea{font:inherit;border:1px 
 <label>元素(逗號分隔)</label><textarea id="el" rows="2" style="width:100%"></textarea>
 <div class="row" style="margin-bottom:0"><div style="flex:1;min-width:140px"><label>主色調</label><input id="co" style="width:100%"></div><button class="btn sm" id="bPre">用內置建議</button></div></div>
 <div class="card"><h2><i>2</i>Gemini 提示詞</h2><div class="note">改咗上面資料,提示詞即時更新。撳「複製」貼去 Gemini。</div>
-<div class="tabs" id="ptabs"><span class="tab on" data-p="board">牌枱</span><span class="tab" data-p="char">角色圖(單張)</span><span class="tab" data-p="coll">角色圖(拼貼)</span></div>
+<div class="tabs" id="ptabs"><span class="tab on" data-p="board">牌枱</span><span class="tab" data-p="idea">① 構思動作(Gemini)</span><span class="tab" data-p="char">② 角色圖(單張)</span><span class="tab" data-p="coll">② 角色圖(拼貼)</span></div>
 <div id="plist"></div></div>
 </div><div>
 <div class="card"><h2><i>3</i>牌枱圖(闊屏)</h2><div class="note">成張由 Gemini 出,16:10。手機版冇牌枱,所以只需要闊屏。拖圖入去,或者撳一下揀檔案。</div>
@@ -60,9 +60,10 @@ header h1{font-size:17px;margin:0}select,input,textarea{font:inherit;border:1px 
 var REPO='sam0610/mahjong-online',BR='main',API='https://api.github.com';
 var CH=[['peach','波波'],['salt','鹽樽'],['chick','雞仔'],['cai','菜心'],['mah','麻雀牌']];
 var SL=[['avatar','頭像'],['opening','開場'],['zimo','自摸'],['hu','糊'],['peng','碰'],['kong','槓'],['shang','上'],['fang','出銃'],['draw','流局'],['lanpai','爛牌'],['kanzhu','睇住'],['bian','邊'],['chat-0','哈囉'],['chat-1','嗚嗚嗚'],['chat-2','犀利'],['chat-3','多謝'],['chat-4','激死'],['chat-5','嘩'],['chat-6','多謝晒'],['chat-7','唔駛客氣']];
-var ACT={avatar:'圓形頭像貼紙:正面大頭,表情輕鬆,背景係一個圓形圖案,冇文字',opening:'雙手舉高歡呼,面前擺好成排牌墻,配大字「開檯囉!」',zimo:'興奮地舉起一隻麻雀牌,配大字「自摸!」',hu:'開心地攤開手牌,彩帶紛飛,配大字「胡呀!」',peng:'指住面前三隻相同嘅牌,大聲叫,配大字「碰!」',kong:'雙眼冒火、雙手按住四隻牌,配大字「槓!」',shang:'雙手合十、眼冒愛心,等人家出牌,配大字「上家喂牌~」',fang:'下大雨、哭喪面坐喺地上,牌散晒一地,配大字「放銃/出沖…」',draw:'攤喺牌堆度瞓著,頭上有 zzz,配大字「打完收工!」',lanpai:'手持爛牌、滿頭冷汗、愁眉苦臉,配大字「摸爛牌…」',kanzhu:'一邊指住自己對眼、一邊指住對手,眼神精明,配大字「睇住呀!」',bian:'歪住頭、滿頭問號驚嘆號,對住一排牌,配大字「打邊隻?」','chat-0':'揮手打招呼,配大字「哈囉!」','chat-1':'流眼淚、哭泣,配大字「嗚嗚嗚…」','chat-2':'豎起拇指、眼冒星星,配大字「犀利!」','chat-3':'雙手抱住星星、害羞臉紅,配大字「多謝!」','chat-4':'氣到面紅、頭頂冒煙,配大字「激死!」','chat-5':'大驚、眼睛瞪大、頭上有驚嘆號,配大字「嘩!」','chat-6':'雙手合十、彩帶同彩虹圍住,配大字「多謝晒!」','chat-7':'笑住、攤開手,配大字「唔駛客氣!」'};
+var MEAN={avatar:['圓形頭像貼紙(正面大頭)',''],opening:['開局,歡迎大家入座','開檯囉!'],zimo:['自己摸到糊牌','自摸!'],hu:['食糊、贏咗','胡呀!'],peng:['碰人哋出嘅牌','碰!'],kong:['槓牌(四隻一樣)','槓!'],shang:['等上家出自己要嘅牌','上家喂牌~'],fang:['出銃俾人食糊、輸咗','放銃…'],draw:['打完一鋪、流局收工','打完收工!'],lanpai:['摸到一手爛牌、冇辦法','摸爛牌…'],kanzhu:['戒備、盯緊對手','睇住呀!'],bian:['諗緊打邊隻牌','打邊隻?'],'chat-0':['打招呼','哈囉!'],'chat-1':['傷心、哭','嗚嗚嗚…'],'chat-2':['讚人、好犀利','犀利!'],'chat-3':['多謝人','多謝!'],'chat-4':['激嬲、好嬲','激死!'],'chat-5':['驚訝、嚇親','嘩!'],'chat-6':['非常感謝','多謝晒!'],'chat-7':['回應「唔該」、好客氣','唔駛客氣!']};
 var PRE={'新年':['紅封包、燈籠、桔、金幣、揮春、桃花','深紅色同金色'],'聖誕':['聖誕樹、雪人、禮物、鈴鐺、柺杖糖','紅色、綠色同白色'],'中秋':['月餅、燈籠、玉兔、桂花、滿月','深藍夜空同金黃色'],'端午':['糭子、龍舟、艾草、香囊','青綠色同金黃色'],'萬聖節':['南瓜燈、蝙蝠、幽靈、蜘蛛網、糖果','橙色同紫色'],'情人節':['心形、玫瑰、巧克力、丘比特箭','粉紅色同紅色'],'復活節':['彩蛋、小兔、小雞、春花','粉彩色(粉黃、粉綠、粉藍)']};
 var MID={plain:['純色(最乾淨)','中間大片範圍保持單一枱布顏色,冇圖案、冇文字。'],weave:['同色暗紋(建議)','中間大片範圍鋪一層同色暗紋:用比枱布稍深或者稍淺一點嘅同一隻顏色,畫出細緻嘅回紋同祥雲圖案,密集重複,對比度極低,遠睇幾乎係純色,近睇先見到紋理。中間冇任何明顯嘅圖案、顏色對比、文字或者單一焦點。'],gold:['細金線紋','中間大片範圍鋪一層極細嘅金色線條花紋(回紋或者鋪滿嘅細小銅錢紋),金線要好幼、好淡,似絨布枱布上嘅燙金暗紋,整體對比度低過邊緣嘅佈置。中間冇大件圖案同焦點。'],mark:['淡水印(要夠淡)','中間正中央畫一個超大、好淡嘅圓形吉祥圖案(例如圓形福字、祥雲圈或者梅花圈),只比枱布深或者淺約 8–10%,似水印一樣幾乎睇唔見;圖案外圍其餘範圍保持單一枱布顏色,唔好喺中間以外加文字。'],dots:['稀疏碎點綴','中間範圍保持枱布底色,只喺極少位置散落一啲好細小嘅點綴(淡色亮粉、細碎花瓣、極小嘅節日小物),數量好疏,每粒都好細,冇大件、冇成堆;中間大部分地方仍然係平滑質感。']};
+var ACTS={};   /* Gemini 構思嘅動作:ACTS[角色][key] = 一句說話 */
 var S={cs:'weave',felt:true,token:'',themes:[],cur:null,info:{},files:{},existing:{},ch:'peach',pv:'avatar',ptab:'board',coll:[],collImg:null};
 /* S.files: path -> {blob, url}(新放嘅圖);S.existing: 已經喺 repo 入面嘅 {ch:{key:true}, table:bool} */
 var $=function(i){return document.getElementById(i)};
@@ -93,18 +94,29 @@ $('bPre').onclick=function(){var p=PRE[$('nm').value.trim()];if(p){$('el').value
 ['nm','el','co'].forEach(function(k){$(k).oninput=function(){if(k==='nm'&&!$('id').disabled&&!$('id').dataset.t){}drawPrompts();};});
 /* ---------- 提示詞 ---------- */
 function themeTxt(){var n=$('nm').value.trim()||'(節日名)',e=$('el').value.trim()||'(元素)',c=$('co').value.trim()||'(配色)';return{n:n,e:e,c:c};}
+function actOf(ch,k){var a=ACTS[ch]&&ACTS[ch][k],m=MEAN[k];if(a)return a+(m[1]?'。圖上配大字「'+m[1]+'」':'');
+  return '情境:'+m[0]+(m[1]?',圖上配大字「'+m[1]+'」':'')+'。具體動作、姿勢同表情由你按角色個性自由創作,唔好用最普通嘅揮手或者舉手,同其他貼紙嘅姿勢要明顯唔同';}
 function chName(c){return CH.filter(function(x){return x[0]===c})[0][1];}
 function drawPrompts(){
   var t=themeTxt(),h='',p=S.ptab,ch=S.ch;
   function box(title,txt,extra){return'<div class="pr"><b>'+title+'</b><button class="btn sm" data-c="'+esc(txt).replace(/\n/g,'&#10;')+'">複製</button><p>'+esc(txt)+'</p>'+(extra?'<span class="note">'+extra+'</span>':'')+'</div>';}
   if(p==='board')h='<div class="row"><label style="margin:0">中間風格</label><select id="cs">'+Object.keys(MID).map(function(k){return'<option value="'+k+'"'+(k===S.cs?' selected':'')+'>'+MID[k][0]+'</option>'}).join('')+'</select><label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" id="felt"'+(S.felt?' checked':'')+'>絨布質感</label></div><div class="note">中間要夠淡先唔會搞亂牌同風圈。純色最穩陣;覺得太空就揀同色暗紋。</div>'+box('牌枱 · 闊屏 16:10','用附圖做版面參考(中間虛線框範圍同四個手牌位保持空白)。畫一張俯視麻雀枱面,節日主題:'+t.n+'。喺四邊同四個角加節日佈置('+t.e+')。配色:'+t.c+'。'+MID[S.cs][1]+(S.felt?'枱布係細密毛氈絨布質感,有輕微纖維紋理同柔和光暗變化(中間略光、四邊略暗),但冇明顯圖案;中間範圍亮度同顏色接近均勻,避免突然嘅深淺對比。':'')+'只畫枱面本身,唔好畫枱邊、枱腳、背景或者家具。中間同虛線範圍一定要乾淨。畫面比例 16:10,橫向。','要上傳:版面範本圖(第 3 步「下載版面範本圖」)')+'<div class="note">Gemini 比例唔準都冇所謂,頁面會裁成 16:10。邊緣離邊 5% 唔好放重要嘢。</div>';
+  else if(p==='idea'){var n=SL.filter(function(x){return ACTS[ch]&&ACTS[ch][x[0]]}).length;
+    h='<div class="note">做法:① 呢頁叫 Gemini 為「'+chName(ch)+'」諗 20 個唔同動作 → 貼返佢嘅回覆 → ② 再用「角色圖」提示詞出圖,動作就會用 Gemini 諗嘅。每次重新諗,動作都唔同。</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>'+
+    box('叫 Gemini 諗動作(只用文字,唔使附圖)','你係貼紙設計師,幫香港麻雀手遊設計「'+chName(ch)+'」嘅貼紙動作。節日主題:'+t.n+',節日元素:'+t.e+',配色:'+t.c+'。\n請為以下 20 個貼紙各構思一個獨特嘅動作同表情(姿勢、鏡頭角度、手勢、道具、節日服飾點綴),要求:1) 20 個之間姿勢要明顯唔同,唔好重複;2) 要符合該格嘅情境同指定文字;3) 有「'+chName(ch)+'」嘅個性,可以有誇張同搞笑嘅動作;4) 唔好用最普通嘅揮手或者舉手;5) 每個 30–50 字,只描述動作、表情同道具,唔好描述畫風。\n貼紙清單:\n'+SL.map(function(x){return x[0]+'('+MEAN[x[0]][0]+(MEAN[x[0]][1]?',文字「'+MEAN[x[0]][1]+'」':'')+')'}).join('\n')+'\n\n只回覆一個 JSON 物件,key 用上面括號前嘅英文名(avatar、opening…chat-7),value 係該動作嘅一句描述,唔好加其他文字或者說明。','每次重新問 Gemini,都會有新嘅動作')+
+    '<div class="pr"><b>貼上 Gemini 嘅回覆</b><textarea id="acin" rows="5" style="width:100%;margin-top:4px;font-size:12px" placeholder="將 Gemini 回覆嘅 JSON 成段貼入嚟"></textarea><div class="row" style="margin:4px 0 0"><button class="btn sm pri" id="acok" style="float:none">套用</button><button class="btn sm" id="accl" style="float:none">清除(用返預設)</button><span class="note" id="acst">'+(n?'已套用 '+n+' / 20 個動作':'未套用(角色圖提示詞會叫 Gemini 自己創作動作)')+'</span></div></div>';}
   else if(p==='char'){h='<div class="note">一次一個角色、一個動作。上傳「'+chName(ch)+'」嘅原角色參考圖(第 4 步「下載角色參考圖」)。揀角色:</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>';
-    SL.forEach(function(s){h+=box(chName(ch)+' · '+s[1],'用附圖(原角色「'+chName(ch)+'」)做參考,保持角色造型、畫風同線條完全一致,只加'+t.n+'服飾同道具('+t.e+'),配色:'+t.c+'。動作:'+ACT[s[0]]+'。貼紙風格,角色同文字外面有粗白邊,純白底,冇陰影、冇地面。','存檔名:<b>'+ch+'-'+s[0]+'.png</b>')});}
+    SL.forEach(function(s){h+=box(chName(ch)+' · '+s[1],'用附圖(原角色「'+chName(ch)+'」)做參考,保持角色造型、畫風同線條完全一致,只加'+t.n+'服飾同道具('+t.e+'),配色:'+t.c+'。動作:'+actOf(ch,s[0])+'。貼紙風格,角色同文字外面有粗白邊,純白底,冇陰影、冇地面。','存檔名:<b>'+ch+'-'+s[0]+'.png</b>')});}
   else{h='<div class="note">一張圖畫多個貼紙,慳 Gemini 張數。上傳「'+chName(ch)+'」嘅原角色參考圖(第 4 步「下載角色參考圖」)。揀角色:</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>';
-    [[0,6,'2 行 3 列'],[6,12,'2 行 3 列'],[12,20,'2 行 4 列']].forEach(function(g){var l=SL.slice(g[0],g[1]);h+=box('拼貼 · '+l.map(function(s){return s[1]}).join('、'),'用附圖(原角色「'+chName(ch)+'」)做參考,保持角色造型、畫風同線條完全一致,只加'+t.n+'服飾同道具('+t.e+'),配色:'+t.c+'。畫一張貼紙拼貼圖,'+g[2]+',共 '+l.length+' 個貼紙,每個貼紙之間留最少 10% 嘅純白空位、唔好重疊或者貼住。每個貼紙一個動作,按次序由左至右、由上至下:'+l.map(function(s,i){return(i+1)+'.'+s[1]+'——'+ACT[s[0]]}).join(';')+'。貼紙風格,角色同文字外面有粗白邊,整張純白底,冇陰影、冇地面、冇格線。','切完喺「拼貼圖切割」按呢個次序揀動作')});}
+    [[0,6,'2 行 3 列'],[6,12,'2 行 3 列'],[12,20,'2 行 4 列']].forEach(function(g){var l=SL.slice(g[0],g[1]);h+=box('拼貼 · '+l.map(function(s){return s[1]}).join('、'),'用附圖(原角色「'+chName(ch)+'」)做參考,保持角色造型、畫風同線條完全一致,只加'+t.n+'服飾同道具('+t.e+'),配色:'+t.c+'。畫一張貼紙拼貼圖,'+g[2]+',共 '+l.length+' 個貼紙,每個貼紙之間留最少 10% 嘅純白空位、唔好重疊或者貼住。每個貼紙一個動作,按次序由左至右、由上至下:'+l.map(function(s,i){return(i+1)+'.'+s[1]+'——'+actOf(ch,s[0])}).join(';')+'。貼紙風格,角色同文字外面有粗白邊,整張純白底,冇陰影、冇地面、冇格線。','切完喺「拼貼圖切割」按呢個次序揀動作')});}
   $('plist').innerHTML=h;
 }
 $('ptabs').onclick=function(e){var t=e.target.closest('.tab');if(!t)return;S.ptab=t.dataset.p;[].forEach.call($('ptabs').children,function(x){x.classList.toggle('on',x===t)});drawPrompts();};
+$('plist').addEventListener('click',function(e){var id=e.target.id;
+  if(id==='acok'){var raw=$('acin').value,m=raw.match(/\{[\s\S]*\}/),o=null;try{o=JSON.parse(m&&m[0]);}catch(x){}if(!o||typeof o!=='object'){$('acst').textContent='❌ 讀唔到 JSON,請成段貼入(由 { 到 })';return;}
+    var d={},n=0;SL.forEach(function(x){var v=o[x[0]];if(typeof v==='string'&&v.trim()){d[x[0]]=v.trim().replace(/[。.]+$/,'');n++;}});if(!n){$('acst').textContent='❌ 冇搵到對應嘅 key(avatar、opening…)';return;}
+    ACTS[S.ch]=d;try{localStorage.setItem('mjt_acts_'+S.ch,JSON.stringify(d));}catch(x){}drawPrompts();setTimeout(function(){var z=$('acst');if(z)z.textContent='✅ 已套用 '+n+' / 20 個動作。去「② 角色圖」複製提示詞。';},0);}
+  else if(id==='accl'){delete ACTS[S.ch];try{localStorage.removeItem('mjt_acts_'+S.ch);}catch(x){}drawPrompts();}});
 $('plist').onchange=function(e){if(e.target.id==='cs'){S.cs=e.target.value;drawPrompts();}else if(e.target.id==='felt'){S.felt=e.target.checked;drawPrompts();}};
 $('plist').onclick=function(e){var b=e.target.closest('[data-c]');if(b){var t=b.getAttribute('data-c');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}).then(function(){b.textContent='已複製 ✓';setTimeout(function(){b.textContent='複製'},1200);});return;}
   var c=e.target.closest('[data-ch]');if(c){S.ch=c.dataset.ch;drawChars();drawPrompts();}};
@@ -259,5 +271,6 @@ $('tokClr').onclick=function(){S.token='';try{localStorage.removeItem('mjt_token
 $('tokOK').onclick=function(){var t=$('tok').value.trim();if(!t)return;S.token=t;try{localStorage.setItem('mjt_token',t);}catch(e){}$('tokm').textContent='連線中…';connect().then(function(ok){if(ok)$('mTok').hidden=true;else $('tokm').textContent=$('conn').textContent;});};
 /* ---------- 開機 ---------- */
 (function(){try{S.token=localStorage.getItem('mjt_token')||'';}catch(e){}
+  CH.forEach(function(c){try{var a=JSON.parse(localStorage.getItem('mjt_acts_'+c[0])||'null');if(a)ACTS[c[0]]=a;}catch(e){}});
   loadIndex().then(function(){fillThemes('');pickTheme('');connect();});})();
 </script></body></html>
