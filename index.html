@@ -2300,8 +2300,9 @@ async function playHand(resume){
     P.forEach(sortHand);
     S.cur=d;render();await T(700);
   }else{S.msg='繼續上次牌局';render();await T(400);}
-  var mode=resume?'resume':'draw',kongDraw=false;
+  var mode=resume?'resume':'draw',kongDraw=false,myTok=S.token;
   for(;;){
+    if(S.token!==myTok)throw CANCEL;
     var p=P[S.cur];
     var heaven=false;
     if(mode==='resume'){kongDraw=!!resume.kongDraw;heaven=!!resume.heaven;mode=resume.claimed?'claimed':'resumed';}
@@ -2318,6 +2319,7 @@ async function playHand(resume){
     if(!p.human&&U.role==='host')snapshot('turn',{claimed:mode==='claimed',kongDraw:kongDraw,heaven:heaven});
     if(p.human){snapshot('turn',{claimed:mode==='claimed',kongDraw:kongDraw,heaven:heaven});act=await ask(S.cur,'turn',{ev:ev,kongs:kongs,claimed:mode==='claimed',kongDrawn:(mode!=='claimed'&&p.drawn!=null&&kongs.indexOf(p.drawn)>=0)?p.drawn:null});}
     else{S.msg=p.name+' 思考中…';render();await T(650);act=aiTurn(p,ev,kongs);}
+    if(S.token!==myTok)throw CANCEL;
     if(act.a==='win')return endWin(S.cur,null,ev,true,p.drawn);
     if(act.a==='kong'){
       doKong(p,act.t);S.msg=p.name+' 槓 '+tname(act.t);callout(S.cur,'槓');evt(S.cur,'kong');await T(650);
@@ -2371,10 +2373,11 @@ async function rollDealer(){
     if(!Object.keys(S.asks).length)break;
     await T(1000);
   }
+  if(tok!==S.token)throw CANCEL;   /* 暫停/還原/重開局之後,舊迴圈唔可以再行落去(否則會同新迴圈雙雙行,電腦打多隻牌) */
   Object.keys(S.asks).forEach(function(k){var a=S.asks[k];if(a&&a.kind==='dok'){delete S.asks[k];a.res({a:'ok'});}});
   S.dice=null;render();
 }
-function runFirst(){rollDealer().then(function(){return playHand(false);}).catch(function(e){if(e!==CANCEL)console.error(e);});}
+function runFirst(){var tok0=S.token;rollDealer().then(function(){if(S.token!==tok0)throw CANCEL;return playHand(false);}).catch(function(e){if(e!==CANCEL)console.error(e);});}
 /* ---------- 房主排位 ---------- */
 function guestList(){
   var a=NET.members.filter(function(m){return m.joined&&!m.pond;});
@@ -3496,7 +3499,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.20 #51';
+var VERSION='2026.12.20 #52';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
