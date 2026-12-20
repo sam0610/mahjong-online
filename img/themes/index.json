@@ -3,12 +3,13 @@
   "id": "cny",
   "chars": {
    "peach": "avatar peng zimo hu opening kong shang fang draw lanpai kanzhu bian chat-1 chat-3 chat-5 chat-4 chat-2 chat-6 chat-7 chat-0",
-   "salt": "avatar peng opening zimo kong hu"
+   "salt": "avatar peng opening zimo kong hu chat-0 chat-1 chat-4 chat-6 chat-5 chat-2 chat-3 chat-7 fang draw bian shang lanpai kanzhu",
+   "cai": "chat-2 chat-1 chat-0 chat-3 chat-5 chat-4 chat-6 avatar opening zimo hu chat-7 peng kong fang shang bian kanzhu lanpai draw"
   },
   "name": "新年",
   "elements": "紅封包、燈籠、桔、金幣、揮春、桃花",
   "colors": "深紅色同金色",
-  "v": 1797762949634,
+  "v": 1797764838911,
   "table": true
  }
 ]
