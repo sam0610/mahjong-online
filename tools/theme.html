@@ -42,7 +42,7 @@ header h1{font-size:17px;margin:0}select,input,textarea{font:inherit;border:1px 
 <div class="row"><span class="pill" id="tst">未放</span><button class="btn sm" id="bTD">下載版面範本圖</button><label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" id="ckm" checked>顯示避讓框</label><button class="btn sm" id="bTx" hidden>移除</button></div></div>
 <div class="note">要求:16:10、只畫枱面、中間同牌位保持乾淨、四邊四角加節日佈置。頁面會自動裁成 16:10、縮到 1600×1000、轉 WebP。<br><br>遊戲入面,闊屏(寬 ≥900、高 ≥560)先會用牌枱圖,手機版繼續用原本畫面。</div></div></div>
 <div class="card"><h2><i>4</i>角色圖</h2><div class="tabs" id="ctabs"></div>
-<div class="row"><button class="btn sm" id="bColl">✂ 拼貼圖切割</button><button class="btn sm" id="bMulti">📂 一次揀多張(按檔名配對,例如 peng.png)</button><label style="display:flex;gap:4px;align-items:center;margin:0">去底強度 <input type="range" id="tol" min="5" max="80" value="30"><b id="tolv">30</b></label></div>
+<div class="row"><button class="btn sm" id="bColl">✂ 拼貼圖切割</button><button class="btn sm" id="bRef">⬇ 下載角色參考圖(畀 Gemini 用)</button><button class="btn sm" id="bMulti">📂 一次揀多張(按檔名配對,例如 peng.png)</button><label style="display:flex;gap:4px;align-items:center;margin:0">去底強度 <input type="range" id="tol" min="5" max="80" value="30"><b id="tolv">30</b></label></div>
 <div class="grid" id="g"></div><div class="note" id="gs" style="margin-top:6px"></div></div>
 <div class="card"><h2><i>5</i>預覽</h2><div class="row"><button class="btn sm" id="pvA">頭像</button><button class="btn sm" id="pvB">碰</button><button class="btn sm" id="pvC">糊</button></div>
 <div class="pv tbl" id="pv" style="max-width:560px;cursor:default"></div></div>
@@ -96,10 +96,10 @@ function chName(c){return CH.filter(function(x){return x[0]===c})[0][1];}
 function drawPrompts(){
   var t=themeTxt(),h='',p=S.ptab,ch=S.ch;
   function box(title,txt,extra){return'<div class="pr"><b>'+title+'</b><button class="btn sm" data-c="'+esc(txt).replace(/\n/g,'&#10;')+'">複製</button><p>'+esc(txt)+'</p>'+(extra?'<span class="note">'+extra+'</span>':'')+'</div>';}
-  if(p==='board')h=box('牌枱 · 闊屏 16:10','用附圖做版面參考(中間虛線框範圍同四個手牌位保持空白)。畫一張俯視麻雀枱面,節日主題:'+t.n+'。枱布保持單一顏色、冇圖案、冇文字;喺四邊同四個角加節日佈置('+t.e+')。配色:'+t.c+'。只畫枱面本身,唔好畫枱邊、枱腳、背景或者家具。中間同虛線範圍一定要乾淨。畫面比例 16:10,橫向。','要上傳:版面範本圖(上面第 3 步下載)')+'<div class="note">Gemini 比例唔準都冇所謂,頁面會裁成 16:10。邊緣離邊 5% 唔好放重要嘢。</div>';
-  else if(p==='char'){h='<div class="note">一次一個角色、一個動作。上傳「'+chName(ch)+'」嘅原圖做參考。揀角色:</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>';
+  if(p==='board')h=box('牌枱 · 闊屏 16:10','用附圖做版面參考(中間虛線框範圍同四個手牌位保持空白)。畫一張俯視麻雀枱面,節日主題:'+t.n+'。枱布保持單一顏色、冇圖案、冇文字;喺四邊同四個角加節日佈置('+t.e+')。配色:'+t.c+'。只畫枱面本身,唔好畫枱邊、枱腳、背景或者家具。中間同虛線範圍一定要乾淨。畫面比例 16:10,橫向。','要上傳:版面範本圖(第 3 步「下載版面範本圖」)')+'<div class="note">Gemini 比例唔準都冇所謂,頁面會裁成 16:10。邊緣離邊 5% 唔好放重要嘢。</div>';
+  else if(p==='char'){h='<div class="note">一次一個角色、一個動作。上傳「'+chName(ch)+'」嘅原角色參考圖(第 4 步「下載角色參考圖」)。揀角色:</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>';
     SL.forEach(function(s){h+=box(chName(ch)+' · '+s[1],'用附圖(原角色「'+chName(ch)+'」)做參考,保持角色造型、畫風同線條完全一致,只加'+t.n+'服飾同道具('+t.e+'),配色:'+t.c+'。動作:'+ACT[s[0]]+'。貼紙風格,角色同文字外面有粗白邊,純白底,冇陰影、冇地面。','存檔名:<b>'+ch+'-'+s[0]+'.png</b>')});}
-  else{h='<div class="note">一張圖畫多個貼紙,慳 Gemini 張數。上傳「'+chName(ch)+'」嘅原圖做參考。揀角色:</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>';
+  else{h='<div class="note">一張圖畫多個貼紙,慳 Gemini 張數。上傳「'+chName(ch)+'」嘅原角色參考圖(第 4 步「下載角色參考圖」)。揀角色:</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>';
     [[0,6,'2 行 3 列'],[6,12,'2 行 3 列'],[12,20,'2 行 4 列']].forEach(function(g){var l=SL.slice(g[0],g[1]);h+=box('拼貼 · '+l.map(function(s){return s[1]}).join('、'),'用附圖(原角色「'+chName(ch)+'」)做參考,保持角色造型、畫風同線條完全一致,只加'+t.n+'服飾同道具('+t.e+'),配色:'+t.c+'。畫一張貼紙拼貼圖,'+g[2]+',共 '+l.length+' 個貼紙,每個貼紙之間留最少 10% 嘅純白空位、唔好重疊或者貼住。每個貼紙一個動作,按次序由左至右、由上至下:'+l.map(function(s,i){return(i+1)+'.'+s[1]+'——'+ACT[s[0]]}).join(';')+'。貼紙風格,角色同文字外面有粗白邊,整張純白底,冇陰影、冇地面、冇格線。','切完喺「拼貼圖切割」按呢個次序揀動作')});}
   $('plist').innerHTML=h;
 }
@@ -177,6 +177,10 @@ function multi(fs){   /* 按檔名配對:peng.png / peach-peng.png / 碰.png */
   var miss=[],jobs=[];fs.forEach(function(f){var b=f.name.replace(/\.[^.]+$/,'').toLowerCase(),ch=S.ch,k=null;CH.forEach(function(c){if(b.indexOf(c[0]+'-')===0){ch=c[0];b=b.slice(c[0].length+1);}});
     SL.forEach(function(s){if(b===s[0]||f.name.indexOf(s[1])===0)k=s[0];});if(!k)miss.push(f.name);else jobs.push(slotFile(ch,k,f));});
   Promise.all(jobs).then(function(){drawAll();if(miss.length)alert('配對唔到(請手動拖入格仔):\n'+miss.join('\n'));}).catch(function(x){alert(x.message)});}
+$('bRef').onclick=function(){   /* 角色參考圖:將原角色 20 個貼紙拼成一張 PNG,上傳 Gemini 做「附圖」 */
+  var ch=S.ch,W=5,cell=240,c=document.createElement('canvas');c.width=W*cell;c.height=4*cell;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  Promise.all(SL.map(function(s,i){return new Promise(function(ok){var im=new Image();im.onload=function(){var k=Math.min(1,(cell-16)/Math.max(im.width,im.height)),w=im.width*k,h=im.height*k;x.drawImage(im,(i%W)*cell+(cell-w)/2,((i/W)|0)*cell+(cell-h)/2,w,h);ok();};im.onerror=ok;im.src='../img/'+ch+'/'+s[0]+'.webp';});})).then(function(){
+    c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=ch+'-原角色參考圖.png';a.click();});}).catch(function(e){alert('下載唔到:'+e.message+'(要喺 GitHub Pages 開呢個頁面,唔係本機檔案)');});};
 $('tol').oninput=function(){$('tolv').textContent=this.value;};
 /* ---------- 拼貼圖切割 ---------- */
 $('bColl').onclick=function(){$('cch').textContent=chName(S.ch);$('mColl').hidden=false;};$('cX').onclick=function(){$('mColl').hidden=true;};
