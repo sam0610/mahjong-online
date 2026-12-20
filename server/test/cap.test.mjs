@@ -68,3 +68,16 @@ for(const [cfg,want] of [[0,0],[13,13],[undefined,8],[7,8]]){
   assert.strictEqual(e2._S.cap,want,'S.cap '+cfg);assert.strictEqual(c.view.cap,want,'view.cap '+cfg);
 }
 console.log('cap OK');process.exit(0);
+
+// 硬性規則:對對糊唔可以單食(要連混一色/清一色/三元大牌型)
+S.cap=8;
+const toi=()=>P([0,0,0,9,9,9,18,18,18,3,3,3,13,13]);          // 三色純對對糊
+assert.strictEqual(ev(toi(),{self:true}),null,'單對對糊自摸唔可以糊');
+assert.strictEqual(ev(toi(),{self:false}),null,'單對對糊出銃唔可以糊');
+const toiHalf=()=>P([0,0,0,1,1,1,2,2,2,3,3,3,27,27]);          // 混一色對對糊
+assert(ev(toiHalf(),{self:true}).fan>=6,'混一色對對糊照糊');
+assert(ev(qing(),{self:true}).items.some(x=>x[0]==='對對糊'));  // 清一色對對糊照糊
+const toiDsy=()=>P([31,31,31,32,32,32,0,0,0,9,9,9,33,33]);    // 小三元 + 對對糊
+assert(ev(toiDsy(),{self:true})!==null,'小三元對對糊照糊');
+// 同一手可以拆成平糊就唔受影響
+console.log('toitoi rule OK');

@@ -1145,6 +1145,8 @@ function scoreDecomp(d,p,ctx){
   else windItems();
   if(ctx.self&&ctx.kongDraw)items.push(['槓上開花',1]);
   lastItem();
+  /* 硬性規則:對對糊唔可以單食,最少要連混一色/清一色(或三元、小四喜大牌型);八仙過海等滿貫牌唔受限 */
+  if(!L&&allPung&&!(allTH&&honors)&&!items.some(function(x){return /^(混一色|清一色|大三元|小三元|小四喜)$/.test(x[0]);}))return null;
   if(!noFlower)flowerItems(p,items);
   items.forEach(function(x){tot+=x[1];});
   return {fan:free?tot:Math.min(CAPN,tot),items:items,limit:false};
@@ -1168,7 +1170,7 @@ function evalWin(p,ctx){
     else best={fan:capS(),items:[['十三么',capS()]],limit:true};
   }
   var ds=decomps(c,false);
-  for(i=0;i<ds.length;i++){var r=scoreDecomp(ds[i],p,ctx);if(!best||r.fan>best.fan)best=r;}
+  for(i=0;i<ds.length;i++){var r=scoreDecomp(ds[i],p,ctx);if(r&&(!best||r.fan>best.fan))best=r;}
   return best;
 }
 function evalWith(p,t,ctx){p.hand.push(t);var ev=evalWin(p,ctx);p.hand.pop();return ev;}
@@ -3500,7 +3502,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.20 #53';
+var VERSION='2026.12.20 #54';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -3624,7 +3626,7 @@ function rulesHTML(){
   '<h3>番種</h3><dl class="ft">'+
   '<dt>1 番</dt><dd>無花、正花(每隻)、自摸、門前清、平糊、圈風、門風、三元牌(每副)、槓上開花、海底撈月、河底撈魚</dd>'+
   '<dt>2 番</dt><dd>一台花(春夏秋冬或梅蘭菊竹齊四隻,額外計)</dd>'+
-  '<dt>3 番</dt><dd>對對糊、混一色</dd>'+
+  '<dt>3 番</dt><dd>對對糊(唔可以單食,要連混一色 / 清一色 / 三元大牌型先糊得)、混一色</dd>'+
   '<dt>5–6 番</dt><dd>小三元 5、小四喜 6</dd>'+
   '<dt>7–8 番</dt><dd>清一色 7、混么九 7、大三元 8</dd>'+
   '<dt>滿貫</dt><dd>十三么、天糊、字一色、清么九、大四喜、十八羅漢、八仙過海(預設封頂 8 番)</dd></dl>'+
