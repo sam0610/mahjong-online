@@ -904,6 +904,11 @@ body.pondmode .sheet{color:var(--ink)}
 /* ---------- 聖誕主題版面(html[data-xmas];設定 → 聖誕主題 開/閂)。牌枱裝飾畫喺 #xmasL(墊喺牌底),位置由 XDECO 決定 ---------- */
 #xmasL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;background:linear-gradient(rgba(150,170,190,.18),rgba(150,170,190,.18)),url(img/xmas-deco/bg.webp) repeat center/420px auto}
 #xmasT{position:fixed;z-index:5;pointer-events:none}
+/* ---------- 節日主題包(img/themes/<id>/;設定 → 節日主題 揀)。牌枱底圖畫喺 #thmL(墊喺牌底),淨係闊屏 ---------- */
+#thmL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;background:center/cover no-repeat}
+html[data-thm]{background:var(--bg) radial-gradient(900px 420px at 50% -10%,#ffffff 0,rgba(236,239,243,0) 70%) no-repeat}
+html[data-thm] body{background:transparent}
+@media (min-width:900px) and (min-height:560px){html[data-thm="t"] .tbl{background:transparent;box-shadow:none}}
 html[data-xmas] .tpool{position:relative;z-index:6}   /* 牌河(白底)喺中間擺設上面:牌多嘅時候擺設會被牌河壓住,唔會遮牌 */
 #xmasL img,#xmasT img{position:absolute;display:block;height:auto;max-width:none}
 html[data-xmas]{background:var(--bg) radial-gradient(900px 420px at 50% -10%,#ffffff 0,rgba(236,239,243,0) 70%) no-repeat}
@@ -3393,6 +3398,7 @@ var XDECO=[
   {i:'flakes',a:'pc',x:3.5,y:-4.3,w:0.99}
 ];
 function xmasLayer(){
+  try{themeLayer();}catch(e){}
   /* 兩層:#xmasL 墊喺牌底(枱布+四角裝飾);#xmasT 喺上面,只放圍住中間風圈嘅小擺設(唔會遮牌) */
   var L=document.getElementById('xmasL'),T=document.getElementById('xmasT'),tb=document.getElementById('tbl'),r=tb&&tb.getBoundingClientRect(),pl=tb&&tb.querySelector('.plate');
   if(!xmasOn()||!r||!r.width||!r.height||!pl||(typeof U!=='undefined'&&U.pondMode)){if(L)L.hidden=true;if(T)T.hidden=true;return;}
@@ -3414,10 +3420,33 @@ function xmasLayer(){
   T.innerHTML=XDECO.filter(function(o){return o.a==='pc';}).map(im).join('');
 }
 applyXmas();
-function chImg(ch,key){var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
+/* ---------- 節日主題包:img/themes/index.json 列出有邊啲主題;每個主題 img/themes/<id>/<角色>/<key>.webp + table.webp(闊屏牌枱底圖)。
+   冇圖就用返原圖;聖誕主題(上面)照舊,同主題包二揀一 ---------- */
+var THEMES=[];
+function themeCur(){var id='';try{id=localStorage.getItem('mj_theme')||'';}catch(e){}if(!id)return null;for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===id)return THEMES[i];return null;}
+function themeVal(){var t=themeCur();return t?t.id:xmasOn()?'xmas':'';}
+function themeName(){var t=themeCur();return t?t.name:xmasOn()?'聖誕':'無';}
+function setTheme(v){   /* v: ''(無)/ 'xmas' / 主題包 id */
+  try{localStorage.setItem('mj_theme',v&&v!=='xmas'?v:'');}catch(e){}
+  setXmas(v==='xmas');applyTheme();
+}
+function themeNext(){var o=['','xmas'].concat(THEMES.map(function(t){return t.id;})),i=o.indexOf(themeVal());setTheme(o[(i+1)%o.length]);}
+function applyTheme(){var d=document.documentElement,t=themeCur();if(t)d.setAttribute('data-thm',t.table?'t':'');else d.removeAttribute('data-thm');try{xmasLayer();}catch(e){}}
+function loadThemes(){
+  try{fetch('img/themes/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[];}).then(function(j){THEMES=Array.isArray(j)?j.filter(function(t){return t&&/^[a-z0-9_-]+$/.test(t.id||'');}):[];applyTheme();try{render();}catch(e){}}).catch(function(){});}catch(e){}
+}
+function themeLayer(){
+  var t=themeCur(),L=document.getElementById('thmL'),tb=document.getElementById('tbl'),r=tb&&tb.getBoundingClientRect();
+  if(!t||!t.table||!r||!r.width||!r.height||(typeof U!=='undefined'&&U.pondMode)||!matchMedia('(min-width:900px) and (min-height:560px)').matches){if(L)L.hidden=true;return;}
+  if(!L){L=document.createElement('div');L.id='thmL';L.setAttribute('aria-hidden','true');document.body.appendChild(L);}
+  L.hidden=false;L.style.left=r.left+'px';L.style.top=r.top+'px';L.style.width=r.width+'px';L.style.height=r.height+'px';
+  var u='url(img/themes/'+t.id+'/table.webp?v='+(t.v||1)+')';if(L.getAttribute('data-u')!==u){L.setAttribute('data-u',u);L.style.backgroundImage=u;}
+}
+function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.chars[ch]+' ').indexOf(' '+key+' ')>=0)return 'img/themes/'+th.id+'/'+ch+'/'+key+'.webp?v='+(th.v||1);
+  var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.19 #48';
+var VERSION='2026.12.20 #49';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -3729,7 +3758,7 @@ function histHTML(){
 function settingsHTML(){
   var b=function(act,t,extra){return '<button class="btn block" data-act="setItem" data-v="'+act+'" style="justify-content:space-between">'+t+(extra||'')+'</button>';};
   return '<div class="ov"><div class="sheet"><h2>設定</h2><div class="opts" style="display:grid;gap:10px">'+
-    b('rename','改名')+b('names','電腦玩家名單','<span>'+aiList().length+' 個</span>')+b('phrases','快捷語名單','<span>8 句</span>')+b('tiles','牌面設計')+b('sfx','音效提示')+b('xmas','聖誕主題','<span>'+(xmasOn()?'開':'閂')+'</span>')+(V&&U.screen==='game'?b('hist','食糊記錄','<span>'+(V.histN||0)+' 鋪</span>'):'')+
+    b('rename','改名')+b('names','電腦玩家名單','<span>'+aiList().length+' 個</span>')+b('phrases','快捷語名單','<span>8 句</span>')+b('tiles','牌面設計')+b('sfx','音效提示')+b('xmas','節日主題','<span>'+esc(themeName())+'</span>')+(V&&U.screen==='game'?b('hist','食糊記錄','<span>'+(V.histN||0)+' 鋪</span>'):'')+
     (U.role==='client'&&V&&U.screen==='game'&&V.me===0?b('delroom','刪除房間'):'')+
     (U.role==='client'?'':b('speed','遊戲速度','<span>'+(S.speed===1?'標準':'快')+'</span>'))+
     '</div><div class="opts"><button class="btn pri" data-act="closeSet">完成</button></div></div></div>';
@@ -4303,7 +4332,7 @@ function handleAct(act,b){
   else if(act==='settings'){U.settings=true;render();}
   else if(act==='closeSet'){U.settings=false;U.nlOpen=false;U.phOpen=false;U.histOpen=false;render();}
   else if(act==='histBack'){U.histOpen=false;render();}
-  else if(act==='setItem'){if(v==='speed'){S.speed=S.speed===1?0.4:1;render();}else if(v==='hist'){U.histOpen=true;if(V&&histList().length!==(V.histN||0)){if(U.role==='client')safeSend(NET.conn,{t:'hist'});else{S.histWant=S.histWant||{};S.histWant[V.me]=1;}}render();}else if(v==='delroom'){delRoom();}else if(v==='xmas'){setXmas(!xmasOn());render();}else if(v==='names'){U.nlOpen=true;U.nlMsg='';fetchAiNames();render();}else if(v==='phrases'){U.phOpen=true;U.phMsg='';U.phDirty=false;U.phDraft=chatPhrases().slice();U.phFetched=false;fetchPhrases();render();}else{handleAct(v,b);}}
+  else if(act==='setItem'){if(v==='speed'){S.speed=S.speed===1?0.4:1;render();}else if(v==='hist'){U.histOpen=true;if(V&&histList().length!==(V.histN||0)){if(U.role==='client')safeSend(NET.conn,{t:'hist'});else{S.histWant=S.histWant||{};S.histWant[V.me]=1;}}render();}else if(v==='delroom'){delRoom();}else if(v==='xmas'){themeNext();render();}else if(v==='names'){U.nlOpen=true;U.nlMsg='';fetchAiNames();render();}else if(v==='phrases'){U.phOpen=true;U.phMsg='';U.phDirty=false;U.phDraft=chatPhrases().slice();U.phFetched=false;fetchPhrases();render();}else{handleAct(v,b);}}
   else if(act==='nlBack'){U.nlOpen=false;render();}
   else if(act==='nlAdd'){var ne=document.getElementById('nlnew'),nv=ne?ne.value:'';if(ne)ne.value='';aiCall({op:'add',name:nv},'');}
   else if(act==='nlDel'){var dn=aiList()[+b.getAttribute('data-i')];if(dn)aiCall({op:'del',name:dn},'');}
@@ -4495,7 +4524,7 @@ function needPw(fn){
 function boot(){
   /* iOS Safari 忽略 user-scalable=no:攔截兩指縮放;雙撳放大靠 CSS touch-action:manipulation(唔攔 touchend,免得連打兩下嘅 click 被吞) */
   ['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});
-  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});boot2();}
+  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});boot2();loadThemes();}
 function boot2(){
   setInterval(function(){try{var l=cdLeft();if(l==null)return;var t=cdText();
     document.querySelectorAll('[data-cd]').forEach(function(e){var x=e.classList.contains('cdn')&&e.parentNode&&e.parentNode.classList.contains('note')?' '+t:t;if(e.textContent!==x)e.textContent=x;});

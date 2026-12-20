@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>節日主題工具</title>
+<style>
+:root{--bg:#eceff3;--line:#dde2ea;--line2:#c5ccd8;--ink:#151a23;--muted:#5d6678;--acc:#0a7f9c;--hot:#d9432d;--ok:#1f7a4d;--s2:#f4f6f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}select,input,textarea{font:inherit;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;background:#fff;max-width:100%}
+.btn{font:700 13px inherit;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;color:var(--ink)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.sm{padding:3px 10px;font-size:12px}.btn.del{color:var(--hot)}.btn:disabled{opacity:.45;cursor:default}
+.pill{font-size:12px;padding:3px 10px;border-radius:99px;background:#e6f4ea;color:var(--ok);font-weight:700}.pill.bad{background:#fde8e4;color:var(--hot)}
+.wrap{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:16px;padding:16px 20px;max-width:1500px;margin:auto}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:8px}.card h2 i{font-style:normal;background:var(--acc);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+.note{color:var(--muted);font-size:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}label{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:2px}
+.tabs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.tab{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer}.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pr{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12px}.pr b{font-size:13px}.pr p{margin:4px 0 4px;color:#333;white-space:pre-wrap}.pr .btn{float:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.slot{aspect-ratio:1;border:2px dashed var(--line2);border-radius:10px;background:var(--s2);display:grid;place-items:center;font-size:11px;color:var(--muted);position:relative;text-align:center;overflow:hidden;cursor:pointer}
+.slot.f{border:1px solid var(--line);background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px}.slot.n{border:2px solid var(--acc)}.slot.drag{border-color:var(--acc);background:#e3f3f8}
+.slot img{width:100%;height:100%;object-fit:contain}.slot span{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);font-size:11px;padding:1px;color:#333}
+.slot .x{position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;text-align:center;line-height:18px;font-size:11px;display:none}.slot.n .x{display:block}
+.tbl{position:relative;aspect-ratio:16/10;border-radius:10px;background:#e8ebf0 center/cover no-repeat;overflow:hidden;border:1px solid var(--line2);display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;cursor:pointer}
+.tbl .m{position:absolute;inset:22% 24%;border:2px dashed rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35);border-radius:8px;pointer-events:none;display:none;place-items:center;color:#fff;font-size:12px;text-shadow:0 1px 3px #000;text-align:center}
+.tbl.has .m{display:grid}.tbl.nom .m{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:grid;place-items:center;padding:12px}.modal[hidden]{display:none}
+.box{background:#fff;border-radius:14px;padding:16px;width:min(980px,100%);max-height:92vh;overflow:auto}
+.piece{border:2px solid var(--line2);border-radius:10px;padding:4px;text-align:center;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px}.piece img{width:100%;height:96px;object-fit:contain;display:block}.piece select{width:100%;font-size:12px;background:#fff;margin-top:2px}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#151a23;color:#cde;border-radius:8px;padding:8px;max-height:140px;overflow:auto;white-space:pre-wrap}
+.cv{display:block;max-width:100%;border:1px solid var(--line2);border-radius:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
+.pv{position:relative}.pv img.o{position:absolute}
+</style></head><body>
+<header><h1>🎨 節日主題工具</h1><select id="th"></select><span class="pill bad" id="conn">未連線</span><i style="flex:1"></i><button class="btn sm" id="bTok">🔑 Token</button><button class="btn sm del" id="bDel" hidden>刪除主題</button><button class="btn pri" id="bSub">Submit ›</button></header>
+<div class="wrap"><div>
+<div class="card"><h2><i>1</i>主題資料</h2>
+<div class="row"><div style="flex:1;min-width:120px"><label>節日名</label><input id="nm" style="width:100%" placeholder="例如:新年"></div><div style="width:120px"><label>代號(英文)</label><input id="id" style="width:100%" placeholder="cny"></div></div>
+<label>元素(逗號分隔)</label><textarea id="el" rows="2" style="width:100%"></textarea>
+<div class="row" style="margin-bottom:0"><div style="flex:1;min-width:140px"><label>主色調</label><input id="co" style="width:100%"></div><button class="btn sm" id="bPre">用內置建議</button></div></div>
+<div class="card"><h2><i>2</i>Gemini 提示詞</h2><div class="note">改咗上面資料,提示詞即時更新。撳「複製」貼去 Gemini。</div>
+<div class="tabs" id="ptabs"><span class="tab on" data-p="board">牌枱</span><span class="tab" data-p="char">角色圖(單張)</span><span class="tab" data-p="coll">角色圖(拼貼)</span></div>
+<div id="plist"></div></div>
+</div><div>
+<div class="card"><h2><i>3</i>牌枱圖(闊屏)</h2><div class="note">成張由 Gemini 出,16:10。手機版冇牌枱,所以只需要闊屏。拖圖入去,或者撳一下揀檔案。</div>
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:8px"><div><div class="tbl" id="tbl">拖牌枱圖入嚟<div class="m">牌同風圈會壓住呢個範圍<br>(要保持乾淨)</div></div>
+<div class="row"><span class="pill" id="tst">未放</span><button class="btn sm" id="bTD">下載版面範本圖</button><label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" id="ckm" checked>顯示避讓框</label><button class="btn sm" id="bTx" hidden>移除</button></div></div>
+<div class="note">要求:16:10、只畫枱面、中間同牌位保持乾淨、四邊四角加節日佈置。頁面會自動裁成 16:10、縮到 1600×1000、轉 WebP。<br><br>遊戲入面,闊屏(寬 ≥900、高 ≥560)先會用牌枱圖,手機版繼續用原本畫面。</div></div></div>
+<div class="card"><h2><i>4</i>角色圖</h2><div class="tabs" id="ctabs"></div>
+<div class="row"><button class="btn sm" id="bColl">✂ 拼貼圖切割</button><button class="btn sm" id="bMulti">📂 一次揀多張(按檔名配對,例如 peng.png)</button><label style="display:flex;gap:4px;align-items:center;margin:0">去底強度 <input type="range" id="tol" min="5" max="80" value="30"><b id="tolv">30</b></label></div>
+<div class="grid" id="g"></div><div class="note" id="gs" style="margin-top:6px"></div></div>
+<div class="card"><h2><i>5</i>預覽</h2><div class="row"><button class="btn sm" id="pvA">頭像</button><button class="btn sm" id="pvB">碰</button><button class="btn sm" id="pvC">糊</button></div>
+<div class="pv tbl" id="pv" style="max-width:560px;cursor:default"></div></div>
+<div class="card" id="sub"><h2><i>6</i>Submit</h2><div id="sum" class="note"></div>
+<div class="row"><label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" id="ok">我確認上線</label><button class="btn pri" id="bGo" disabled>確認上線</button></div><div class="log" id="log" hidden></div></div>
+</div></div>
+<input type="file" id="fl" accept="image/*" hidden><input type="file" id="fm" accept="image/*" multiple hidden>
+<div class="modal" id="mTok" hidden><div class="box" style="width:min(520px,100%)"><h3 style="margin-top:0">GitHub Token</h3><p class="note">去 GitHub → Settings → Developer settings → Fine-grained tokens,只揀 <b>sam0610/mahjong-online</b> 呢個 repo,權限 <b>Contents: Read and write</b>。Token 只會存喺你呢部機嘅瀏覽器,唔會傳去其他地方。</p><input id="tok" type="password" style="width:100%" placeholder="github_pat_…"><div class="row"><button class="btn pri" id="tokOK">儲存並連線</button><button class="btn" id="tokNo">取消</button><button class="btn del" id="tokClr">清除</button></div><div class="note" id="tokm"></div></div></div>
+<div class="modal" id="mColl" hidden><div class="box"><h3 style="margin-top:0">✂ 拼貼圖切割 · <span id="cch"></span></h3>
+<div class="row"><input type="file" id="fc" accept="image/*"><label style="display:flex;gap:4px;align-items:center;margin:0">模式 <select id="cm"><option value="auto">自動偵測(貼紙之間要有空位)</option><option value="grid">手動格仔</option></select></label><span id="cg" hidden>行 <input id="cr" type="number" min="1" max="8" value="2" style="width:60px"> 列 <input id="cc" type="number" min="1" max="8" value="3" style="width:60px"></span><button class="btn sm" id="cgo">重新切割</button></div>
+<div class="note" id="cn">拖入或揀一張拼貼圖。每個貼紙之間留 10% 以上空位、純白底,自動偵測先準。切出嚟後,用下拉揀每塊係邊個動作(揀「—」就唔用)。</div>
+<div class="grid" id="cp" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:10px 0"></div>
+<div class="row"><i style="flex:1"></i><button class="btn" id="cX">取消</button><button class="btn pri" id="cOK">放入格仔</button></div></div></div>
+<script>
+var REPO='sam0610/mahjong-online',BR='main',API='https://api.github.com';
+var CH=[['peach','波波'],['salt','鹽樽'],['chick','雞仔'],['cai','菜心'],['mah','麻雀牌']];
+var SL=[['avatar','頭像'],['opening','開場'],['zimo','自摸'],['hu','糊'],['peng','碰'],['kong','槓'],['shang','上'],['fang','出銃'],['draw','流局'],['lanpai','爛牌'],['kanzhu','睇住'],['bian','邊'],['chat-0','氣泡0'],['chat-1','氣泡1'],['chat-2','氣泡2'],['chat-3','氣泡3'],['chat-4','氣泡4'],['chat-5','氣泡5'],['chat-6','氣泡6'],['chat-7','氣泡7']];
+var ACT={avatar:'圓形頭像貼紙:正面大頭,表情輕鬆,背景係一個圓形圖案,冇文字',opening:'雙手舉高歡呼,面前擺好成排牌墻,配大字「開檯囉!」',zimo:'興奮地舉起一隻麻雀牌,配大字「自摸!」',hu:'開心地攤開手牌,彩帶紛飛,配大字「胡呀!」',peng:'指住面前三隻相同嘅牌,大聲叫,配大字「碰!」',kong:'雙眼冒火、雙手按住四隻牌,配大字「槓!」',shang:'雙手合十、眼冒愛心,等人家出牌,配大字「上家喂牌~」',fang:'下大雨、哭喪面坐喺地上,牌散晒一地,配大字「放銃/出沖…」',draw:'攤喺牌堆度瞓著,頭上有 zzz,配大字「打完收工!」',lanpai:'手持爛牌、滿頭冷汗、愁眉苦臉,配大字「摸爛牌…」',kanzhu:'一邊指住自己對眼、一邊指住對手,眼神精明,配大字「睇住呀!」',bian:'歪住頭、滿頭問號驚嘆號,對住一排牌,配大字「打邊隻?」','chat-0':'揮手打招呼,配大字「哈囉!」','chat-1':'流眼淚、哭泣,配字「嗚嗚嗚」','chat-2':'豎起拇指,配大字「讚啦!」','chat-3':'害羞臉紅,配字「謝謝~」','chat-4':'氣到面紅、頭頂冒煙,配大字「氣死!」','chat-5':'大驚、眼睛瞪大,配大字「驚!」','chat-6':'雙手比心、眼冒愛心,配大字「愛你!」','chat-7':'奸笑,配字「嘿嘿~」'};
+var PRE={'新年':['紅封包、燈籠、桔、金幣、揮春、桃花','深紅色同金色'],'聖誕':['聖誕樹、雪人、禮物、鈴鐺、柺杖糖','紅色、綠色同白色'],'中秋':['月餅、燈籠、玉兔、桂花、滿月','深藍夜空同金黃色'],'端午':['糭子、龍舟、艾草、香囊','青綠色同金黃色'],'萬聖節':['南瓜燈、蝙蝠、幽靈、蜘蛛網、糖果','橙色同紫色'],'情人節':['心形、玫瑰、巧克力、丘比特箭','粉紅色同紅色'],'復活節':['彩蛋、小兔、小雞、春花','粉彩色(粉黃、粉綠、粉藍)']};
+var S={token:'',themes:[],cur:null,info:{},files:{},existing:{},ch:'peach',pv:'avatar',ptab:'board',coll:[],collImg:null};
+/* S.files: path -> {blob, url}(新放嘅圖);S.existing: 已經喺 repo 入面嘅 {ch:{key:true}, table:bool} */
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* ---------- GitHub API ---------- */
+function gh(path,opt){opt=opt||{};var h={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(S.token)h.Authorization='Bearer '+S.token;if(opt.body)h['Content-Type']='application/json';
+  return fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j;});});}
+function connect(){
+  if(!S.token){$('conn').className='pill bad';$('conn').textContent='未連線(用「Token」連線先可以 Submit)';return Promise.resolve(false);}
+  return gh('/repos/'+REPO).then(function(r){var ok=r.permissions&&r.permissions.push;$('conn').className='pill'+(ok?'':' bad');$('conn').textContent=ok?'● 已連線 '+REPO:'Token 冇寫入權限';return ok;}).catch(function(e){$('conn').className='pill bad';$('conn').textContent='連線失敗:'+e.message;return false;});
+}
+function b64u(buf){var b=new Uint8Array(buf),s='',i;for(i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);}
+function utf8b64(t){return b64u(new TextEncoder().encode(t));}
+function readJSON(path){return gh('/repos/'+REPO+'/contents/'+path+'?ref='+BR).then(function(r){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\n/g,'')),function(c){return c.charCodeAt(0)})));}).catch(function(e){if(/Not Found|404/.test(e.message))return null;throw e;});}
+function loadIndex(){   /* 讀已公開嘅 index.json(唔使 token) */
+  return fetch('../img/themes/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(j){S.themes=Array.isArray(j)?j:[];});
+}
+/* ---------- 主題列表 ---------- */
+function fillThemes(sel){var h='<option value="">+ 新增主題…</option>'+S.themes.map(function(t){return'<option value="'+esc(t.id)+'">'+esc(t.name)+' ('+esc(t.id)+')</option>'}).join('');$('th').innerHTML=h;$('th').value=sel||'';}
+function pickTheme(id){
+  S.files={};S.cur=id||null;var t=S.themes.filter(function(x){return x.id===id})[0];
+  S.existing=t?{table:!!t.table,chars:JSON.parse(JSON.stringify(t.chars||{})),v:t.v}:{table:false,chars:{}};
+  $('nm').value=t?t.name:'';$('id').value=t?t.id:'';$('id').disabled=!!t;$('el').value=t&&t.elements||'';$('co').value=t&&t.colors||'';
+  $('bDel').hidden=!t;S.info={};drawAll();
+}
+$('th').onchange=function(){pickTheme($('th').value)};
+$('bPre').onclick=function(){var p=PRE[$('nm').value.trim()];if(p){$('el').value=p[0];$('co').value=p[1];drawPrompts();}else alert('冇「'+$('nm').value+'」嘅內置建議。內置有:'+Object.keys(PRE).join('、')+'。其他節日請自己填元素同顏色。');};
+['nm','el','co'].forEach(function(k){$(k).oninput=function(){if(k==='nm'&&!$('id').disabled&&!$('id').dataset.t){}drawPrompts();};});
+/* ---------- 提示詞 ---------- */
+function themeTxt(){var n=$('nm').value.trim()||'(節日名)',e=$('el').value.trim()||'(元素)',c=$('co').value.trim()||'(配色)';return{n:n,e:e,c:c};}
+function chName(c){return CH.filter(function(x){return x[0]===c})[0][1];}
+function drawPrompts(){
+  var t=themeTxt(),h='',p=S.ptab,ch=S.ch;
+  function box(title,txt,extra){return'<div class="pr"><b>'+title+'</b><button class="btn sm" data-c="'+esc(txt).replace(/\n/g,'&#10;')+'">複製</button><p>'+esc(txt)+'</p>'+(extra?'<span class="note">'+extra+'</span>':'')+'</div>';}
+  if(p==='board')h=box('牌枱 · 闊屏 16:10','用附圖做版面參考(中間虛線框範圍同四個手牌位保持空白)。畫一張俯視麻雀枱面,節日主題:'+t.n+'。枱布保持單一顏色、冇圖案、冇文字;喺四邊同四個角加節日佈置('+t.e+')。配色:'+t.c+'。只畫枱面本身,唔好畫枱邊、枱腳、背景或者家具。中間同虛線範圍一定要乾淨。畫面比例 16:10,橫向。','要上傳:版面範本圖(上面第 3 步下載)')+'<div class="note">Gemini 比例唔準都冇所謂,頁面會裁成 16:10。邊緣離邊 5% 唔好放重要嘢。</div>';
+  else if(p==='char'){h='<div class="note">一次一個角色、一個動作。上傳「'+chName(ch)+'」嘅原圖做參考。揀角色:</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>';
+    SL.forEach(function(s){h+=box(chName(ch)+' · '+s[1],'用附圖(原角色「'+chName(ch)+'」)做參考,保持角色造型、畫風同線條完全一致,只加'+t.n+'服飾同道具('+t.e+'),配色:'+t.c+'。動作:'+ACT[s[0]]+'。貼紙風格,角色同文字外面有粗白邊,純白底,冇陰影、冇地面。','存檔名:<b>'+ch+'-'+s[0]+'.png</b>')});}
+  else{h='<div class="note">一張圖畫多個貼紙,慳 Gemini 張數。上傳「'+chName(ch)+'」嘅原圖做參考。揀角色:</div><div class="tabs">'+CH.map(function(c){return'<span class="tab'+(c[0]===ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>';
+    [[0,6,'2 行 3 列'],[6,12,'2 行 3 列'],[12,20,'2 行 4 列']].forEach(function(g){var l=SL.slice(g[0],g[1]);h+=box('拼貼 · '+l.map(function(s){return s[1]}).join('、'),'用附圖(原角色「'+chName(ch)+'」)做參考,保持角色造型、畫風同線條完全一致,只加'+t.n+'服飾同道具('+t.e+'),配色:'+t.c+'。畫一張貼紙拼貼圖,'+g[2]+',共 '+l.length+' 個貼紙,每個貼紙之間留最少 10% 嘅純白空位、唔好重疊或者貼住。每個貼紙一個動作,按次序由左至右、由上至下:'+l.map(function(s,i){return(i+1)+'.'+s[1]+'——'+ACT[s[0]]}).join(';')+'。貼紙風格,角色同文字外面有粗白邊,整張純白底,冇陰影、冇地面、冇格線。','切完喺「拼貼圖切割」按呢個次序揀動作')});}
+  $('plist').innerHTML=h;
+}
+$('ptabs').onclick=function(e){var t=e.target.closest('.tab');if(!t)return;S.ptab=t.dataset.p;[].forEach.call($('ptabs').children,function(x){x.classList.toggle('on',x===t)});drawPrompts();};
+$('plist').onclick=function(e){var b=e.target.closest('[data-c]');if(b){var t=b.getAttribute('data-c');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}).then(function(){b.textContent='已複製 ✓';setTimeout(function(){b.textContent='複製'},1200);});return;}
+  var c=e.target.closest('[data-ch]');if(c){S.ch=c.dataset.ch;drawChars();drawPrompts();}};
+/* ---------- 圖片處理 ---------- */
+function loadImg(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){URL.revokeObjectURL(u);ok(i)};i.onerror=function(){no(new Error('讀唔到圖片'))};i.src=u;});}
+function toBlob(cv,q){return new Promise(function(ok){cv.toBlob(function(b){ok(b)},'image/webp',q)});}
+function cvOf(img,w,h){var c=document.createElement('canvas');c.width=w||img.width;c.height=h||img.height;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c;}
+function whiteMask(cv,tol){   /* 由四邊向內 flood fill「近白」嘅像素 = 背景;返回 Uint8Array(1 = 前景) */
+  var w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,bg=new Uint8Array(w*h),st=[],i,x,y;
+  function near(p){var o=p*4;return d[o+3]<16||(255*3-d[o]-d[o+1]-d[o+2])<=tol*3;}
+  function push(p){if(!bg[p]&&near(p)){bg[p]=1;st.push(p);}}
+  for(x=0;x<w;x++){push(x);push((h-1)*w+x);}for(y=0;y<h;y++){push(y*w);push(y*w+w-1);}
+  while(st.length){i=st.pop();x=i%w;if(x>0)push(i-1);if(x<w-1)push(i+1);if(i>=w)push(i-w);if(i<w*(h-1))push(i+w);}
+  var fg=new Uint8Array(w*h);for(i=0;i<fg.length;i++)fg[i]=bg[i]?0:1;
+  /* 去走孤立小雜點(細過 0.05% 面積) */
+  var seen=new Uint8Array(w*h),minA=Math.max(30,w*h*0.0005),comp,k;
+  for(i=0;i<fg.length;i++)if(fg[i]&&!seen[i]){comp=[i];seen[i]=1;k=0;while(k<comp.length){var q=comp[k++],qx=q%w;[qx>0?q-1:-1,qx<w-1?q+1:-1,q>=w?q-w:-1,q<w*(h-1)?q+w:-1].forEach(function(n){if(n>=0&&fg[n]&&!seen[n]){seen[n]=1;comp.push(n);}});}if(comp.length<minA)comp.forEach(function(p){fg[p]=0});}
+  return fg;
+}
+function applyMask(cv,fg){var w=cv.width,h=cv.height,x=cv.getContext('2d'),im=x.getImageData(0,0,w,h),i;for(i=0;i<fg.length;i++)if(!fg[i])im.data[i*4+3]=0;x.putImageData(im,0,0);return cv;}
+function bbox(cv,pad){var w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,x0=w,y0=h,x1=-1,y1=-1,x,y;for(y=0;y<h;y++)for(x=0;x<w;x++)if(d[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<0)return null;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);return{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};}
+function sticker(src,tol,maxS){   /* src: canvas(一個貼紙,白底)→ 去底 + 加返白邊 + 裁 + 縮細 → canvas */
+  var fg=whiteMask(src,tol),c=applyMask(cvOf(src),fg),bb=bbox(c,0);if(!bb)throw new Error('去底之後全部透明(去底強度太高?)');
+  var m=document.createElement('canvas');m.width=bb.w;m.height=bb.h;m.getContext('2d').drawImage(c,bb.x,bb.y,bb.w,bb.h,0,0,bb.w,bb.h);
+  var sc=Math.min(1,maxS/Math.max(bb.w,bb.h)),ow=Math.max(1,Math.round(bb.w*sc)),oh=Math.max(1,Math.round(bb.h*sc)),bd=Math.max(2,Math.round(Math.max(ow,oh)*0.018)),pad=bd+2;
+  var s=document.createElement('canvas');s.width=ow;s.height=oh;var sx=s.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(m,0,0,ow,oh);
+  var o=document.createElement('canvas');o.width=ow+pad*2;o.height=oh+pad*2;var ox=o.getContext('2d'),a=0,n=16;
+  for(a=0;a<n;a++){ox.drawImage(whiteOf(s),pad+Math.cos(a/n*6.2832)*bd,pad+Math.sin(a/n*6.2832)*bd);}   /* 白邊:白色剪影向四周平移 */
+  ox.drawImage(s,pad,pad);return o;
+}
+function whiteOf(c){var w=document.createElement('canvas');w.width=c.width;w.height=c.height;var x=w.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,w.width,w.height);return w;}
+/* ---------- 牌枱圖 ---------- */
+function tableFile(f){return loadImg(f).then(function(img){var W=1600,H=1000,tr=W/H,sr=img.width/img.height,sw,sh,sx,sy;if(sr>tr){sh=img.height;sw=sh*tr;sx=(img.width-sw)/2;sy=0;}else{sw=img.width;sh=sw/tr;sx=0;sy=(img.height-sh)/2;}
+  var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,sx,sy,sw,sh,0,0,W,H);return toBlob(c,.82);}).then(function(b){setFile('table.webp',b);drawAll();});}
+function setFile(path,b){if(S.files[path])URL.revokeObjectURL(S.files[path].url);S.files[path]={blob:b,url:URL.createObjectURL(b)};}
+var dropT=null;
+$('tbl').onclick=function(){dropT='table';$('fl').click();};
+['dragover','dragenter'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();});});
+$('tbl').ondrop=function(e){e.preventDefault();var f=e.dataTransfer.files[0];if(f)tableFile(f).catch(function(x){alert(x.message)});};
+$('bTx').onclick=function(){if(S.files['table.webp']){URL.revokeObjectURL(S.files['table.webp'].url);delete S.files['table.webp'];}S.existing.table=false;S.removeTable=true;drawAll();};
+$('ckm').onchange=drawTable;
+$('bTD').onclick=function(){var c=document.createElement('canvas');c.width=1280;c.height=800;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1280,800);
+  x.fillStyle='rgba(120,120,120,.22)';x.fillRect(282,176,716,448);x.strokeStyle='#d33';x.lineWidth=4;x.setLineDash([14,10]);x.strokeRect(282,176,716,448);
+  x.fillStyle='#d33';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText('中間範圍:保持空白(風圈、牌河)',640,400);
+  x.setLineDash([]);x.strokeStyle='#36c';x.lineWidth=3;[[400,20,480,130],[400,670,480,110],[20,250,200,300],[1060,250,200,300]].forEach(function(r){x.strokeRect(r[0],r[1],r[2],r[3]);});
+  x.fillStyle='#36c';x.font='bold 22px sans-serif';x.fillText('上家',640,95);x.fillText('自己',640,735);x.fillText('左',120,400);x.fillText('右',1160,400);
+  x.fillStyle='#555';x.font='20px sans-serif';x.fillText('四周空白位置:加節日佈置(只可以加喺邊同角,唔好覆蓋虛線同藍框範圍)',640,40);
+  c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='牌枱版面範本.png';a.click();});};
+function tableUrl(){if(S.files['table.webp'])return S.files['table.webp'].url;if(S.existing.table&&S.cur)return'../img/themes/'+S.cur+'/table.webp?v='+(S.existing.v||1);return'';}
+function drawTable(){var u=tableUrl(),t=$('tbl'),im=u?'url("'+u+'")':'none';t.style.backgroundImage=im;t.classList.toggle('has',!!u);t.classList.toggle('nom',!$('ckm').checked);t.firstChild.textContent=u?'':'拖牌枱圖入嚟';
+  $('tst').className='pill'+(u?'':' bad');$('tst').textContent=u?(S.files['table.webp']?'新圖 1600×1000':'已上線 ✓'):'未放(遊戲用原本枱布)';$('bTx').hidden=!u;}
+/* ---------- 角色圖格仔 ---------- */
+function slotUrl(ch,k){var p=ch+'/'+k+'.webp';if(S.files[p])return[S.files[p].url,true];if(S.existing.chars[ch]&&(' '+S.existing.chars[ch]+' ').indexOf(' '+k+' ')>=0&&S.cur)return['../img/themes/'+S.cur+'/'+ch+'/'+k+'.webp?v='+(S.existing.v||1),false];return null;}
+function drawChars(){
+  $('ctabs').innerHTML=CH.map(function(c){var n=SL.filter(function(s){return slotUrl(c[0],s[0])}).length;return'<span class="tab'+(c[0]===S.ch?' on':'')+'" data-ch="'+c[0]+'">'+c[1]+(n?' · '+n:'')+'</span>'}).join('');
+  var n=0,tot=0;CH.forEach(function(c){SL.forEach(function(s){tot++;if(slotUrl(c[0],s[0]))n++;})});
+  $('g').innerHTML=SL.map(function(s){var u=slotUrl(S.ch,s[0]);return'<div class="slot'+(u?' f':'')+(u&&u[1]?' n':'')+'" data-k="'+s[0]+'">'+(u?'<img src="'+u[0]+'"><i class="x" title="移除">✕</i>':'拖圖')+'<span>'+s[1]+(u?(u[1]?' · 新':' ✓'):'')+'</span></div>'}).join('');
+  $('gs').textContent='全部已放 '+n+' / '+tot+'(未放嘅格,遊戲入面沿用原圖)';
+}
+$('ctabs').onclick=function(e){var t=e.target.closest('.tab');if(t){S.ch=t.dataset.ch;drawChars();drawPrompts();}};
+var dropSlot=null;
+function slotFile(ch,k,f){return loadImg(f).then(function(img){var s=sticker(cvOf(img),+$('tol').value,300);return toBlob(s,.86);}).then(function(b){setFile(ch+'/'+k+'.webp',b);});}
+$('g').onclick=function(e){var s=e.target.closest('.slot');if(!s)return;if(e.target.classList.contains('x')){var p=S.ch+'/'+s.dataset.k+'.webp';if(S.files[p]){URL.revokeObjectURL(S.files[p].url);delete S.files[p];drawAll();}return;}dropT='slot';dropSlot=s.dataset.k;$('fl').click();};
+$('g').ondragover=function(e){var s=e.target.closest('.slot');[].forEach.call($('g').children,function(x){x.classList.toggle('drag',x===s)});};
+$('g').ondragleave=function(){[].forEach.call($('g').children,function(x){x.classList.remove('drag')});};
+$('g').ondrop=function(e){e.preventDefault();var s=e.target.closest('.slot');[].forEach.call($('g').children,function(x){x.classList.remove('drag')});var fs=[].slice.call(e.dataTransfer.files);if(!fs.length)return;
+  if(s&&fs.length===1)slotFile(S.ch,s.dataset.k,fs[0]).then(drawAll).catch(function(x){alert(x.message)});else multi(fs);};
+$('fl').onchange=function(){var f=this.files[0];this.value='';if(!f)return;if(dropT==='table')tableFile(f).catch(function(x){alert(x.message)});else slotFile(S.ch,dropSlot,f).then(drawAll).catch(function(x){alert(x.message)});};
+$('bMulti').onclick=function(){$('fm').click();};$('fm').onchange=function(){var fs=[].slice.call(this.files);this.value='';multi(fs);};
+function multi(fs){   /* 按檔名配對:peng.png / peach-peng.png / 碰.png */
+  var miss=[],jobs=[];fs.forEach(function(f){var b=f.name.replace(/\.[^.]+$/,'').toLowerCase(),ch=S.ch,k=null;CH.forEach(function(c){if(b.indexOf(c[0]+'-')===0){ch=c[0];b=b.slice(c[0].length+1);}});
+    SL.forEach(function(s){if(b===s[0]||f.name.indexOf(s[1])===0)k=s[0];});if(!k)miss.push(f.name);else jobs.push(slotFile(ch,k,f));});
+  Promise.all(jobs).then(function(){drawAll();if(miss.length)alert('配對唔到(請手動拖入格仔):\n'+miss.join('\n'));}).catch(function(x){alert(x.message)});}
+$('tol').oninput=function(){$('tolv').textContent=this.value;};
+/* ---------- 拼貼圖切割 ---------- */
+$('bColl').onclick=function(){$('cch').textContent=chName(S.ch);$('mColl').hidden=false;};$('cX').onclick=function(){$('mColl').hidden=true;};
+$('cm').onchange=function(){$('cg').hidden=this.value!=='grid';};
+$('fc').onchange=function(){var f=this.files[0];if(!f)return;loadImg(f).then(function(img){S.collImg=img;cut();}).catch(function(x){alert(x.message)});};
+$('cgo').onclick=function(){if(S.collImg)cut();};
+function cut(){
+  var img=S.collImg,sc=Math.min(1,1600/Math.max(img.width,img.height)),W=Math.round(img.width*sc),H=Math.round(img.height*sc),src=cvOf(img,W,H),tol=+$('tol').value,boxes=[];
+  if($('cm').value==='grid'){var r=+$('cr').value||1,c=+$('cc').value||1,i,j;for(i=0;i<r;i++)for(j=0;j<c;j++)boxes.push({x:Math.round(j*W/c),y:Math.round(i*H/r),w:Math.round(W/c),h:Math.round(H/r)});}
+  else{var fg=whiteMask(src,tol),seen=new Uint8Array(W*H),i,k,comp,minA=W*H*0.004;
+    /* 稍為膨脹一下,令貼紙入面嘅細縫(例如文字同角色之間)黐埋一齊 */
+    var gap=Math.max(4,Math.round(Math.min(W,H)*0.012)),dil=new Uint8Array(W*H),x,y,dx,dy;
+    var rowAny=new Uint8Array(W*H);for(y=0;y<H;y++){var last=-1e9;for(x=0;x<W;x++){if(fg[y*W+x])last=x;rowAny[y*W+x]=(x-last<=gap)?1:0;}last=1e9;for(x=W-1;x>=0;x--){if(fg[y*W+x])last=x;if(last-x<=gap)rowAny[y*W+x]=1;}}
+    for(x=0;x<W;x++){var l2=-1e9;for(y=0;y<H;y++){if(rowAny[y*W+x])l2=y;dil[y*W+x]=(y-l2<=gap)?1:0;}l2=1e9;for(y=H-1;y>=0;y--){if(rowAny[y*W+x])l2=y;if(l2-y<=gap)dil[y*W+x]=1;}}
+    for(i=0;i<dil.length;i++)if(dil[i]&&!seen[i]){comp=[i];seen[i]=1;k=0;var x0=W,y0=H,x1=0,y1=0,real=0;while(k<comp.length){var q=comp[k++],qx=q%W,qy=(q/W)|0;if(fg[q]){real++;if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qy<y0)y0=qy;if(qy>y1)y1=qy;}
+      [qx>0?q-1:-1,qx<W-1?q+1:-1,qy>0?q-W:-1,qy<H-1?q+W:-1].forEach(function(n){if(n>=0&&dil[n]&&!seen[n]){seen[n]=1;comp.push(n);}});}
+      if(real>=minA)boxes.push({x:x0,y:y0,w:x1-x0+1,h:y1-y0+1});}
+    /* 次序:由上到下分行,行內由左到右 */
+    boxes.sort(function(a,b){var ay=a.y+a.h/2,by=b.y+b.h/2,th=Math.min(a.h,b.h)*0.5;return Math.abs(ay-by)<th?a.x-b.x:ay-by;});}
+  S.coll=boxes.map(function(b,i){var c=document.createElement('canvas'),m=Math.round(Math.min(W,H)*0.01),bx=Math.max(0,b.x-m),by=Math.max(0,b.y-m),bw=Math.min(W-bx,b.w+m*2),bh=Math.min(H-by,b.h+m*2);c.width=bw;c.height=bh;c.getContext('2d').drawImage(src,bx,by,bw,bh,0,0,bw,bh);
+    var st=null;try{st=sticker(c,tol,300);}catch(e){}return{cv:st,k:st?(SL[i]&&SL[i][0]||''):''};}).filter(function(p){return p.cv});
+  $('cn').textContent='切出 '+S.coll.length+' 個。用下拉揀每個係邊個動作(次序已按「由左到右、由上到下」預設)。切錯就轉「手動格仔」,或者調高去底強度再「重新切割」。';
+  $('cp').innerHTML=S.coll.map(function(p,i){return'<div class="piece"><img src="'+p.cv.toDataURL('image/webp',.8)+'"><select data-i="'+i+'"><option value="">—(唔用)</option>'+SL.map(function(s){return'<option value="'+s[0]+'"'+(s[0]===p.k?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'}).join('');
+}
+$('cp').onchange=function(e){var i=e.target.dataset.i;if(i!=null)S.coll[i].k=e.target.value;};
+$('cOK').onclick=function(){var jobs=[],used={};S.coll.forEach(function(p){if(p.k&&!used[p.k]){used[p.k]=1;jobs.push(toBlob(p.cv,.86).then(function(b){setFile(S.ch+'/'+p.k+'.webp',b);}));}});
+  Promise.all(jobs).then(function(){$('mColl').hidden=true;S.coll=[];$('cp').innerHTML='';drawAll();});};
+/* ---------- 預覽 ---------- */
+function drawPreview(){var pv=$('pv'),u=tableUrl(),a=slotUrl(S.ch,'avatar'),k=slotUrl(S.ch,S.pv==='B'?'peng':S.pv==='C'?'hu':'avatar');
+  pv.style.backgroundImage=u?'url("'+u+'")':'none';pv.style.background=u?'':'#1f6b52';if(u)pv.style.backgroundImage='url("'+u+'")',pv.style.backgroundSize='cover';
+  var h='<div style="position:absolute;inset:22% 24%;background:rgba(255,255,255,.14);border-radius:8px"></div>';
+  if(a)h+='<img class="o" src="'+a[0]+'" style="left:5%;bottom:6%;width:14%">';
+  if(S.pv!=='A'&&k)h+='<img class="o" src="'+k[0]+'" style="left:34%;top:20%;width:32%">';
+  pv.innerHTML=h+'<div style="position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000">預覽:'+chName(S.ch)+'(中間淺色框 = 牌同風圈範圍)</div>';}
+['A','B','C'].forEach(function(k){$('pv'+k).onclick=function(){S.pv=k;drawPreview();};});
+/* ---------- Submit 清單 ---------- */
+function changes(){var l=[],tot=0;Object.keys(S.files).forEach(function(p){l.push(p);tot+=S.files[p].blob.size;});return{list:l,size:tot};}
+function drawSum(){var c=changes();$('sum').innerHTML=c.list.length?'<div style="font-size:13px;color:var(--ink)"><b>新增/更新 '+c.list.length+' 個檔案</b>,共約 '+Math.round(c.size/1024)+' KB</div>'+c.list.map(function(p){return esc(p)}).join('、')+'<br>會 commit 上 <b>'+BR+'</b> → GitHub Pages 約 1–2 分鐘生效 · 唔會觸發 Cloudflare 部署':'未有新圖。放咗圖(或者改咗主題資料)先 Submit。';
+  $('bGo').disabled=!$('ok').checked||(!c.list.length&&!S.dirtyInfo)||!$('id').value.trim()||!$('nm').value.trim();}
+$('ok').onchange=drawSum;['nm','id','el','co'].forEach(function(k){$(k).addEventListener('input',function(){S.dirtyInfo=true;drawSum();});});
+function drawAll(){drawTable();drawChars();drawPrompts();drawPreview();drawSum();}
+/* ---------- Submit(一次 commit:blobs → tree → commit → 更新 ref) ---------- */
+function log(t){var l=$('log');l.hidden=false;l.textContent+=t+'\n';l.scrollTop=1e9;}
+$('bSub').onclick=function(){$('sub').scrollIntoView({behavior:'smooth'});};
+$('bGo').onclick=function(){
+  var id=$('id').value.trim().toLowerCase();if(!/^[a-z0-9_-]{2,20}$/.test(id)){alert('代號只可以係英文小寫、數字、- 或 _(2–20 字)');return;}
+  if(!S.token){alert('請先用「Token」連線');return;}
+  $('bGo').disabled=true;$('log').textContent='';log('開始…');
+  var base,paths=Object.keys(S.files),entries=[];
+  gh('/repos/'+REPO+'/git/ref/heads/'+BR).then(function(r){base=r.object.sha;return gh('/repos/'+REPO+'/git/commits/'+base);}).then(function(cm){base={commit:base,tree:cm.tree.sha};log('讀到 '+BR+' 最新版本');return readJSON('img/themes/index.json');})
+  .then(function(idx){idx=Array.isArray(idx)?idx:[];var e=idx.filter(function(t){return t.id===id})[0]||{id:id,chars:{}};
+    e.name=$('nm').value.trim();e.elements=$('el').value.trim();e.colors=$('co').value.trim();e.v=Date.now();e.chars=e.chars||{};
+    paths.forEach(function(p){if(p==='table.webp')e.table=true;else{var a=p.split('/'),ch=a[0],k=a[1].replace('.webp','');var cur=(e.chars[ch]||'').split(' ').filter(Boolean);if(cur.indexOf(k)<0)cur.push(k);e.chars[ch]=cur.join(' ');}});
+    if(S.removeTable){e.table=false;}
+    idx=idx.filter(function(t){return t.id!==id}).concat([e]);
+    var jobs=paths.map(function(p){return S.files[p].blob.arrayBuffer().then(function(buf){return gh('/repos/'+REPO+'/git/blobs',{method:'POST',body:{content:b64u(buf),encoding:'base64'}}).then(function(b){log('上傳 '+p);entries.push({path:'img/themes/'+id+'/'+p,mode:'100644',type:'blob',sha:b.sha});});});});
+    if(S.removeTable)entries.push({path:'img/themes/'+id+'/table.webp',mode:'100644',type:'blob',sha:null});
+    return Promise.all(jobs).then(function(){return gh('/repos/'+REPO+'/git/blobs',{method:'POST',body:{content:utf8b64(JSON.stringify(idx,null,1)),encoding:'base64'}});}).then(function(b){entries.push({path:'img/themes/index.json',mode:'100644',type:'blob',sha:b.sha});});})
+  .then(function(){return gh('/repos/'+REPO+'/git/trees',{method:'POST',body:{base_tree:base.tree,tree:entries}});})
+  .then(function(t){return gh('/repos/'+REPO+'/git/commits',{method:'POST',body:{message:'節日主題「'+$('nm').value.trim()+'」:'+paths.length+' 個檔案(主題工具)',tree:t.sha,parents:[base.commit]}});})
+  .then(function(c){return gh('/repos/'+REPO+'/git/refs/heads/'+BR,{method:'PATCH',body:{sha:c.sha}}).then(function(){log('✅ 完成!commit '+c.sha.slice(0,7)+'。約 1–2 分鐘後主遊戲生效(設定 → 節日主題)。');});})
+  .then(function(){S.files={};S.removeTable=false;S.dirtyInfo=false;$('ok').checked=false;return loadIndex();}).then(function(){fillThemes(id);pickTheme(id);})
+  .catch(function(e){log('❌ 失敗:'+e.message);$('bGo').disabled=false;});
+};
+$('bDel').onclick=function(){var id=S.cur;if(!id)return;if(prompt('確認刪除主題「'+id+'」?刪除後會喺主遊戲消失。請輸入主題代號確認:')!==id)return;
+  if(!S.token){alert('請先用「Token」連線');return;}$('log').textContent='';log('刪除中…');var base;
+  gh('/repos/'+REPO+'/git/ref/heads/'+BR).then(function(r){base={commit:r.object.sha};return gh('/repos/'+REPO+'/git/commits/'+base.commit);}).then(function(cm){base.tree=cm.tree.sha;return gh('/repos/'+REPO+'/git/trees/'+base.tree+'?recursive=1');})
+  .then(function(t){var ents=t.tree.filter(function(x){return x.type==='blob'&&x.path.indexOf('img/themes/'+id+'/')===0}).map(function(x){return{path:x.path,mode:'100644',type:'blob',sha:null}});return readJSON('img/themes/index.json').then(function(idx){idx=(Array.isArray(idx)?idx:[]).filter(function(x){return x.id!==id});return gh('/repos/'+REPO+'/git/blobs',{method:'POST',body:{content:utf8b64(JSON.stringify(idx,null,1)),encoding:'base64'}});}).then(function(b){ents.push({path:'img/themes/index.json',mode:'100644',type:'blob',sha:b.sha});return gh('/repos/'+REPO+'/git/trees',{method:'POST',body:{base_tree:base.tree,tree:ents}});});})
+  .then(function(t){return gh('/repos/'+REPO+'/git/commits',{method:'POST',body:{message:'刪除節日主題「'+id+'」(主題工具)',tree:t.sha,parents:[base.commit]}});}).then(function(c){return gh('/repos/'+REPO+'/git/refs/heads/'+BR,{method:'PATCH',body:{sha:c.sha}});})
+  .then(function(){log('✅ 已刪除');return loadIndex();}).then(function(){fillThemes('');pickTheme('');}).catch(function(e){log('❌ 失敗:'+e.message);});};
+/* ---------- Token ---------- */
+$('bTok').onclick=function(){$('tok').value=S.token;$('tokm').textContent='';$('mTok').hidden=false;};$('tokNo').onclick=function(){$('mTok').hidden=true;};
+$('tokClr').onclick=function(){S.token='';try{localStorage.removeItem('mjt_token');}catch(e){}$('mTok').hidden=true;connect();};
+$('tokOK').onclick=function(){var t=$('tok').value.trim();if(!t)return;S.token=t;try{localStorage.setItem('mjt_token',t);}catch(e){}$('tokm').textContent='連線中…';connect().then(function(ok){if(ok)$('mTok').hidden=true;else $('tokm').textContent=$('conn').textContent;});};
+/* ---------- 開機 ---------- */
+(function(){try{S.token=localStorage.getItem('mjt_token')||'';}catch(e){}
+  loadIndex().then(function(){fillThemes('');pickTheme('');connect();});})();
+</script></body></html>
