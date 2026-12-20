@@ -15,7 +15,7 @@ assert.deepStrictEqual(B.lobby.chars,['peach','mah','chick','cai'],'玩家都收
 B.send({t:'chars',chars:['salt','salt','salt','salt']});
 await sleep(20);
 assert.deepStrictEqual(A.lobby.chars,['peach','mah','chick','cai'],'非房主改唔到');
-A.send({t:'chars',chars:['bogus','mah','chick','cai']});
+A.send({t:'chars',chars:['BOGUS!','mah','chick','cai']});
 await sleep(20);
 assert.strictEqual(A.lobby.chars[0],'peach','無效角色變返預設(房主預設波波)');
 A.send({t:'chars',chars:['peach','mah','chick','cai']});

@@ -1649,6 +1649,7 @@ function aiTurn(p,ev,kongs){
 var S={pond:[],n:4,minFan:3,cap:8,chars:['salt','salt','salt','salt'],level:2,players:[],dealer:0,round:0,quan:1,handNo:1,lian:0,wall:[],cur:0,over:false,last:null,msg:'',
   asks:{},ready:{},token:0,speed:1,call:null,result:null,winTile:null,discN:0,running:false,hist:[],histWant:{}};
 var CH_CHARS=[['salt','鹽樽'],['mah','麻雀牌'],['chick','雞仔'],['cai','菜心'],['peach','波波']];   /* 角色:每個座位揀一個,事件圖跟住座位角色 */
+function chOkId(c){return typeof c==='string'&&/^[a-z0-9_-]{2,20}$/.test(c);}   /* 角色 id:內置 5 個 + 自訂角色(img/characters/index.json),伺服器只驗格式 */
 var CH_DEF=['peach','chick','mah','chick'];   /* 開房預設角色:房主波波,電腦位雞仔 / 麻雀牌 */
 var U={screen:'setup',role:'solo',chars:CH_DEF.slice(),cfg:{n:4,minFan:3,cap:8,level:2},name:'',code:'',roomInput:'',notice:'',rules:false,sel:null,modalHidden:false,copied:false};
 var V=null,callId=0,askSeq=0;
@@ -2927,7 +2928,7 @@ function chatIn(seat,d){
   var k=d&&d.k==='e'?'e':'x',v=String(d&&d.v!=null?d.v:'').replace(/[\u0000-\u001f<>]/g,'').trim();
   if(k==='e'){if(CHAT_EMO.indexOf(v)<0)return false;}
   else{v=Array.from(v).slice(0,CHAT_MAX).join('');if(!v)return false;}
-  var cc=k==='x'&&CHAT_CH.indexOf(d.c)>=0&&d.i>=0&&d.i<8&&d.i%1===0?d.c:'';   /* 角色表情:只收已知角色 + 0–7 格 */
+  var cc=k==='x'&&chOkId(d.c)&&d.i>=0&&d.i<8&&d.i%1===0?d.c:'';   /* 角色表情:只收已知角色 + 0–7 格 */
   chatAt[seat]=now;chatOut(seat,k,v,cc,cc?d.i:0);return true;
 }
 function onHostConn(conn){
@@ -3477,11 +3478,25 @@ function themeLayer(){
   L.hidden=false;L.style.left=r.left+'px';L.style.top=r.top+'px';L.style.width=r.width+'px';L.style.height=r.height+'px';
   var u='url(img/themes/'+t.id+'/table.webp?v='+(t.v||1)+')';if(L.getAttribute('data-u')!==u){L.setAttribute('data-u',u);L.style.backgroundImage=u;}
 }
+/* ---------- 自訂角色:img/characters/index.json = [{id,name,keys,v}],圖喺 img/characters/<id>/<key>.webp;冇嘅 key 用「開場」代替 ---------- */
+var CUSTOM={};
+function loadChars(){
+  try{fetch('img/characters/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[];}).then(function(j){
+    if(!Array.isArray(j))return;var n=0;
+    j.forEach(function(c){if(!c||!chOkId(c.id)||CH_CHARS.some(function(x){return x[0]===c.id;})&&!CUSTOM[c.id])return;
+      var nm=String(c.name||c.id).slice(0,8),ks=' '+String(c.keys||'avatar opening')+' ';
+      if(!CUSTOM[c.id]){CH_CHARS.push([c.id,nm]);CHAT_CH.push(c.id);CHARS.push([c.id,nm]);CH_WAIT[c.id]=['bian'];n++;}
+      CUSTOM[c.id]={name:nm,keys:ks,v:c.v||1};
+    });
+    if(n)try{render();}catch(e){}
+  }).catch(function(){});}catch(e){}
+}
 function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.chars[ch]+' ').indexOf(' '+key+' ')>=0)return 'img/themes/'+th.id+'/'+ch+'/'+key+'.webp?v='+(th.v||1);
+  var cu=CUSTOM[ch];if(cu)return 'img/characters/'+ch+'/'+(cu.keys.indexOf(' '+key+' ')>=0?key:cu.keys.indexOf(' opening ')>=0?'opening':'avatar')+'.webp?v='+cu.v;
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.20 #50';
+var VERSION='2026.12.20 #51';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -4559,7 +4574,7 @@ function needPw(fn){
 function boot(){
   /* iOS Safari 忽略 user-scalable=no:攔截兩指縮放;雙撳放大靠 CSS touch-action:manipulation(唔攔 touchend,免得連打兩下嘅 click 被吞) */
   ['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});
-  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});boot2();loadThemes();}
+  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});boot2();loadThemes();loadChars();}
 function boot2(){
   setInterval(function(){try{var l=cdLeft();if(l==null)return;var t=cdText();
     document.querySelectorAll('[data-cd]').forEach(function(e){var x=e.classList.contains('cdn')&&e.parentNode&&e.parentNode.classList.contains('note')?' '+t:t;if(e.textContent!==x)e.textContent=x;});

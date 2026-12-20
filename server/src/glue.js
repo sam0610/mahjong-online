@@ -35,8 +35,7 @@ function setCfg(c){
   var lv=+c.level;U.cfg.level=(lv>=1&&lv<=3)?lv:2;
   setChars(c.chars);
 }
-function setChars(a){if(Array.isArray(a))U.chars=[0,1,2,3].map(function(i){var x=a[i];return CH_OK.indexOf(x)>=0?x:CH_DEF[i];});}
-var CH_OK=['salt','mah','chick','cai','peach'];
+function setChars(a){if(Array.isArray(a))U.chars=[0,1,2,3].map(function(i){var x=a[i];return chOkId(x)?x:CH_DEF[i];});}
 function startServerGame(){
   if(S.running)return false;
   var n=U.cfg.n,all=NET.members.filter(function(m){return m.joined&&!m.pond;}),mem=seatPlan();

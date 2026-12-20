@@ -39,3 +39,10 @@
 - 主題包位置:`img/themes/<id>/table.webp`(闊屏牌枱底圖,16:10,1600×1000)+ `img/themes/<id>/<角色>/<key>.webp`;`img/themes/index.json` 列出所有主題(`id`、`name`、`v`、`table`、`chars`)。遊戲啟動時讀 `index.json`(`loadThemes`),冇圖就用返原圖。
 - 遊戲設定 → 「節日主題」逐個切換:無 → 聖誕(舊版,照舊) → 主題包。主題包同聖誕二揀一。手機版冇牌枱,所以只有闊屏牌枱底圖。
 - 工具頁負責去白底、加白邊、縮細、轉 WebP、拼貼圖切割同 Gemini 提示詞。改咗角色 key(`SL`)要同遊戲 `chImg` 用嘅 key 一致。
+
+## 自訂角色(2026.12 起)
+- 工具頁 `tools/theme.html` 下拉揀「👤 自訂角色(基本款)」:新增 / 刪除角色(代號 `^[a-z0-9_-]{2,20}$` + 名),最少要有 頭像 + 開場,其餘動作冇圖就用開場圖。Submit 寫去 `img/characters/<id>/<key>.webp` + `img/characters/index.json`(`[{id,name,keys,v}]`)。
+- 遊戲啟動 `loadChars()` 讀 `index.json`,推入 `CH_CHARS` / `CHAT_CH` / `CHARS` / `CH_WAIT`;`chImg` 對自訂角色用 `key → opening → avatar`。節日主題包入面亦可以放自訂角色嘅節日版。
+- 伺服器 / 引擎只驗角色 id 格式(`chOkId`),唔再用固定白名單,所以加角色唔使重新部署 Worker(但今次改引擎要部署一次)。
+- 配色(`pal`)已寫入主題 `index.json`,由遊戲 `palVars()` 套用。
+
