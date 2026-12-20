@@ -198,7 +198,7 @@ function whiteOf(c){var w=document.createElement('canvas');w.width=c.width;w.hei
 /* ---------- 牌枱圖 ---------- */
 function tableFile(f){return loadImg(f).then(function(img){var W=1600,H=1000,tr=W/H,sr=img.width/img.height,sw,sh,sx,sy;if(sr>tr){sh=img.height;sw=sh*tr;sx=(img.width-sw)/2;sy=0;}else{sw=img.width;sh=sw/tr;sx=0;sy=(img.height-sh)/2;}
   var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,sx,sy,sw,sh,0,0,W,H);return toBlob(c,.82);}).then(function(b){setFile('table.webp',b);drawAll();});}
-function setFile(path,b){if(S.files[path])URL.revokeObjectURL(S.files[path].url);S.files[path]={blob:b,url:URL.createObjectURL(b)};}
+function setFile(path,b){if(path.charAt(0)==='/'||path.indexOf('//')>=0){alert('未揀角色:請先撳「＋ 新增角色」開一個角色,再放圖。');return;}if(S.files[path])URL.revokeObjectURL(S.files[path].url);S.files[path]={blob:b,url:URL.createObjectURL(b)};}
 var dropT=null;
 $('tbl').onclick=function(){dropT='table';$('fl').click();};
 ['dragover','dragenter'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();});});
@@ -249,7 +249,7 @@ function drawChars(){
 $('ctabs').onclick=function(e){var t=e.target.closest('.tab');if(t){S.ch=t.dataset.ch;drawChars();drawPrompts();}};
 var dropSlot=null;
 function slotFile(ch,k,f){return loadImg(f).then(function(img){var s=sticker(cvOf(img),+$('tol').value,300);return toBlob(s,.86);}).then(function(b){setFile(ch+'/'+k+'.webp',b);});}
-$('g').onclick=function(e){var s=e.target.closest('.slot');if(!s)return;if(e.target.classList.contains('x')){var p=S.ch+'/'+s.dataset.k+'.webp';if(S.files[p]){URL.revokeObjectURL(S.files[p].url);delete S.files[p];drawAll();}return;}dropT='slot';dropSlot=s.dataset.k;$('fl').click();};
+$('g').onclick=function(e){var s=e.target.closest('.slot');if(!s)return;if(!S.ch){alert('未有角色:請先撳「＋ 新增角色」。');return;}if(e.target.classList.contains('x')){var p=S.ch+'/'+s.dataset.k+'.webp';if(S.files[p]){URL.revokeObjectURL(S.files[p].url);delete S.files[p];drawAll();}return;}dropT='slot';dropSlot=s.dataset.k;$('fl').click();};
 $('g').ondragover=function(e){var s=e.target.closest('.slot');[].forEach.call($('g').children,function(x){x.classList.toggle('drag',x===s)});};
 $('g').ondragleave=function(){[].forEach.call($('g').children,function(x){x.classList.remove('drag')});};
 $('g').ondrop=function(e){e.preventDefault();var s=e.target.closest('.slot');[].forEach.call($('g').children,function(x){x.classList.remove('drag')});var fs=[].slice.call(e.dataTransfer.files);if(!fs.length)return;
