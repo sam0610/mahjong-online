@@ -1322,8 +1322,8 @@ function planFan(p,c,melds){
   if(pl.type==='flush')return pl.n>=7?9:0;
   return pl.P+pl.Q>=4?9:0;
 }
-/* 電腦只食「混一色/清一色/對對糊/大番」,雜色平糊唔食 */
-/* 普通:起碼要混一色、清一色、對對糊、混么九、三元(大/小)、四喜或 7 番以上大牌先食,自摸同出銃一律;平糊唔食 */
+/* 電腦只食「混一色/清一色/對對糊+混一色/大番」,雜色平糊同單對對糊唔食 */
+/* 普通:起碼要混一色、清一色(對對糊要連混一色)、混么九、三元(大/小)、四喜或 7 番以上大牌先食,自摸同出銃一律;平糊唔食 */
 function winOK(p,ev){
   if(p.human)return true;
   if(p.level===1)return bigOK(ev);
@@ -1332,7 +1332,8 @@ function winOK(p,ev){
 function bigOK(ev){
   if(!ev)return false;
   if(ev.limit||ev.fan>=7)return true;
-  return ev.items.some(function(x){return /混一色|清一色|對對糊|混么九|大三元|小三元|小四喜/.test(x[0]);});
+  /* 對對糊唔可以單食:最少要同混一色(或清一色)一齊;其他大牌型照舊 */
+  return ev.items.some(function(x){return /混一色|清一色|混么九|大三元|小三元|小四喜/.test(x[0]);});
 }
 /* 開局唔好即刻打字牌,睇下有冇混一色 */
 function keepOf(p,t,c,L,plan0){
@@ -3499,7 +3500,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.20 #52';
+var VERSION='2026.12.20 #53';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
