@@ -53,7 +53,7 @@ header h1{font-size:17px;margin:0}select,input,textarea{font:inherit;border:1px 
 <div class="modal" id="mTok" hidden><div class="box" style="width:min(520px,100%)"><h3 style="margin-top:0">GitHub Token</h3><p class="note">去 GitHub → Settings → Developer settings → Fine-grained tokens,只揀 <b>sam0610/mahjong-online</b> 呢個 repo,權限 <b>Contents: Read and write</b>。Token 只會存喺你呢部機嘅瀏覽器,唔會傳去其他地方。</p><input id="tok" type="password" style="width:100%" placeholder="github_pat_…"><div class="row"><button class="btn pri" id="tokOK">儲存並連線</button><button class="btn" id="tokNo">取消</button><button class="btn del" id="tokClr">清除</button></div><div class="note" id="tokm"></div></div></div>
 <div class="modal" id="mGk" hidden><div class="box" style="width:min(520px,100%)"><h3 style="margin-top:0">Gemini API Key</h3><p class="note">去 Google AI Studio(aistudio.google.com)→ Get API key 開一條 key。Key 只會存喺你呢部機嘅瀏覽器,工具頁直接由瀏覽器叫 Gemini,唔經任何其他伺服器。免費額度有每分鐘同每日限制,出錯會顯示訊息。</p><input id="gk" type="password" style="width:100%" placeholder="AIza…"><div class="row"><button class="btn pri" id="gkOK">儲存</button><button class="btn" id="gkNo">取消</button><button class="btn del" id="gkClr">清除</button></div><div class="note">模型喺「① 構思動作」入面揀,可以撳「↻ 更新清單」由你嘅 key 讀最新可用模型。</div></div></div>
 <div class="modal" id="mColl" hidden><div class="box"><h3 style="margin-top:0">✂ 拼貼圖切割 · <span id="cch"></span></h3>
-<div class="row"><input type="file" id="fc" accept="image/*"><label style="display:flex;gap:4px;align-items:center;margin:0">模式 <select id="cm"><option value="auto">自動偵測(貼紙之間要有空位)</option><option value="grid">手動格仔</option></select></label><span id="cg" hidden>行 <input id="cr" type="number" min="1" max="8" value="2" style="width:60px"> 列 <input id="cc" type="number" min="1" max="8" value="3" style="width:60px"></span><button class="btn sm" id="cgo">重新切割</button></div>
+<div class="row"><input type="file" id="fc" accept="image/*" multiple><label style="display:flex;gap:4px;align-items:center;margin:0">模式 <select id="cm"><option value="auto">自動偵測(貼紙之間要有空位)</option><option value="grid">手動格仔</option></select></label><span id="cg" hidden>行 <input id="cr" type="number" min="1" max="8" value="2" style="width:60px"> 列 <input id="cc" type="number" min="1" max="8" value="3" style="width:60px"></span><button class="btn sm" id="cgo">重新切割</button><button class="btn sm pri" id="cai">✨ AI 配對動作</button></div>
 <div class="note" id="cn">拖入或揀一張拼貼圖。每個貼紙之間留 10% 以上空位、純白底,自動偵測先準。切出嚟後,用下拉揀每塊係邊個動作(揀「—」就唔用)。</div>
 <div class="grid" id="cp" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:10px 0"></div>
 <div class="row"><i style="flex:1"></i><button class="btn" id="cX">取消</button><button class="btn pri" id="cOK">放入格仔</button></div></div></div>
@@ -226,10 +226,11 @@ $('tol').oninput=function(){$('tolv').textContent=this.value;};
 /* ---------- 拼貼圖切割 ---------- */
 $('bColl').onclick=function(){$('cch').textContent=chName(S.ch);$('mColl').hidden=false;};$('cX').onclick=function(){$('mColl').hidden=true;};
 $('cm').onchange=function(){$('cg').hidden=this.value!=='grid';};
-$('fc').onchange=function(){var f=this.files[0];if(!f)return;loadImg(f).then(function(img){S.collImg=img;cut();}).catch(function(x){alert(x.message)});};
-$('cgo').onclick=function(){if(S.collImg)cut();};
-function cut(){
-  var img=S.collImg,sc=Math.min(1,1600/Math.max(img.width,img.height)),W=Math.round(img.width*sc),H=Math.round(img.height*sc),src=cvOf(img,W,H),tol=+$('tol').value,boxes=[];
+$('fc').onchange=function(){var fs=[].slice.call(this.files);if(!fs.length)return;Promise.all(fs.map(loadImg)).then(function(imgs){S.collImgs=imgs;cut();}).catch(function(x){alert(x.message)});};
+$('cgo').onclick=function(){if(S.collImgs)cut();};
+$('cai').onclick=function(){aiMatch();};
+function cutImg(img,startIdx){
+  var sc=Math.min(1,1600/Math.max(img.width,img.height)),W=Math.round(img.width*sc),H=Math.round(img.height*sc),src=cvOf(img,W,H),tol=+$('tol').value,boxes=[];
   if($('cm').value==='grid'){var r=+$('cr').value||1,c=+$('cc').value||1,i,j;for(i=0;i<r;i++)for(j=0;j<c;j++)boxes.push({x:Math.round(j*W/c),y:Math.round(i*H/r),w:Math.round(W/c),h:Math.round(H/r)});}
   else{var fg=whiteMask(src,tol),seen=new Uint8Array(W*H),i,k,comp,minA=W*H*0.004;
     /* 稍為膨脹一下,令貼紙入面嘅細縫(例如文字同角色之間)黐埋一齊 */
@@ -241,12 +242,33 @@ function cut(){
       if(real>=minA)boxes.push({x:x0,y:y0,w:x1-x0+1,h:y1-y0+1});}
     /* 次序:由上到下分行,行內由左到右 */
     boxes.sort(function(a,b){var ay=a.y+a.h/2,by=b.y+b.h/2,th=Math.min(a.h,b.h)*0.5;return Math.abs(ay-by)<th?a.x-b.x:ay-by;});}
-  S.coll=boxes.map(function(b,i){var c=document.createElement('canvas'),m=Math.round(Math.min(W,H)*0.01),bx=Math.max(0,b.x-m),by=Math.max(0,b.y-m),bw=Math.min(W-bx,b.w+m*2),bh=Math.min(H-by,b.h+m*2);c.width=bw;c.height=bh;c.getContext('2d').drawImage(src,bx,by,bw,bh,0,0,bw,bh);
-    var st=null;try{st=sticker(c,tol,300);}catch(e){}return{cv:st,k:st?(SL[i]&&SL[i][0]||''):''};}).filter(function(p){return p.cv});
-  $('cn').textContent='切出 '+S.coll.length+' 個。用下拉揀每個係邊個動作(次序已按「由左到右、由上到下」預設)。切錯就轉「手動格仔」,或者調高去底強度再「重新切割」。';
-  $('cp').innerHTML=S.coll.map(function(p,i){return'<div class="piece"><img src="'+p.cv.toDataURL('image/webp',.8)+'"><select data-i="'+i+'"><option value="">—(唔用)</option>'+SL.map(function(s){return'<option value="'+s[0]+'"'+(s[0]===p.k?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'}).join('');
+  return boxes.map(function(b,i){var c=document.createElement('canvas'),m=Math.round(Math.min(W,H)*0.01),bx=Math.max(0,b.x-m),by=Math.max(0,b.y-m),bw=Math.min(W-bx,b.w+m*2),bh=Math.min(H-by,b.h+m*2);c.width=bw;c.height=bh;c.getContext('2d').drawImage(src,bx,by,bw,bh,0,0,bw,bh);
+    var st=null;try{st=sticker(c,tol,300);}catch(e){}return{cv:st,k:''};}).filter(function(p){return p.cv});
+}
+function cut(){
+  var imgs=S.collImgs||[],all=[];imgs.forEach(function(im){all=all.concat(cutImg(im));});
+  all.forEach(function(p,i){p.k=SL[i]&&SL[i][0]||'';});S.coll=all;drawPieces();
+  var kk='';try{kk=localStorage.getItem('mjt_gkey')||'';}catch(e){}if(kk&&all.length>1)aiMatch();
+}
+function drawPieces(){
+  $('cn').textContent='切出 '+S.coll.length+' 個('+(S.collImgs||[]).length+' 張圖)。次序已預設;撳「✨ AI 配對動作」由 Gemini 睇圖按文字同表情配對,再用下拉修正。切錯就轉「手動格仔」,或者調高去底強度再「重新切割」。';
+  $('cp').innerHTML=S.coll.map(function(p,i){return'<div class="piece"><small class="note">#'+(i+1)+'</small><img src="'+p.cv.toDataURL('image/webp',.8)+'"><select data-i="'+i+'"><option value="">—(唔用)</option>'+SL.map(function(s){return'<option value="'+s[0]+'"'+(s[0]===p.k?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'}).join('');
 }
 $('cp').onchange=function(e){var i=e.target.dataset.i;if(i!=null)S.coll[i].k=e.target.value;};
+function aiMatch(){   /* 將切出嚟嘅貼紙(編號)畀 Gemini 睇,按文字同表情配對去 20 個動作 */
+  var k='',m=gmCur();try{k=localStorage.getItem('mjt_gkey')||'';}catch(e){}
+  if(!S.coll.length)return;if(!k){$('cn').textContent='請先撳頂部「✨ Gemini Key」貼入 API key';$('mGk').hidden=false;return;}
+  var parts=[{text:'以下係同一個角色「'+chName(S.ch)+'」嘅麻雀貼紙圖,共 '+S.coll.length+' 張,每張前面有編號。請按貼紙上嘅文字同角色表情,將每張配對去下面嘅動作 key。\n動作 key 清單:\n'+SL.map(function(x){return x[0]+':'+MEAN[x[0]][0]+(MEAN[x[0]][1]?',文字「'+MEAN[x[0]][1]+'」':'(圓形頭像,通常冇文字)')}).join('\n')+'\n規則:每個 key 最多用一次;唔肯定或者冇對應嘅畀 null;文字相近但唔完全一樣都可以配(例如「犀利!」對應 chat-2)。只回覆 JSON 物件,格式 {"1":"avatar","2":"peng",…},key 係圖編號。'}];
+  S.coll.forEach(function(pc,i){parts.push({text:'圖 '+(i+1)+':'});parts.push({inlineData:{mimeType:'image/webp',data:pc.cv.toDataURL('image/webp',.7).split(',')[1]}});});
+  $('cn').textContent='Gemini 睇緊 '+S.coll.length+' 張圖…(約 10–30 秒)';$('cai').disabled=true;
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:parts}],generationConfig:{responseMimeType:'application/json',temperature:0}})})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));return j;});})
+  .then(function(j){var c=j.candidates&&j.candidates[0],t=c&&c.content&&c.content.parts&&c.content.parts.map(function(x){return x.text||''}).join('');var mm=String(t||'').match(/\{[\s\S]*\}/),o=null;try{o=JSON.parse(mm&&mm[0]);}catch(e){}if(!o)throw new Error('讀唔到 Gemini 嘅配對結果');
+    var used={},n=0,valid={};SL.forEach(function(x){valid[x[0]]=1;});
+    S.coll.forEach(function(pc,i){var v=o[String(i+1)];if(typeof v==='string'&&valid[v]&&!used[v]){pc.k=v;used[v]=1;n++;}else pc.k='';});
+    drawPieces();$('cn').textContent='✅ AI 配對咗 '+n+' / '+S.coll.length+' 個。未配到嘅(下拉顯示「—」)請手動揀,配錯嘅都可以改。';})
+  .catch(function(e){$('cn').textContent='❌ AI 配對失敗:'+e.message+'(仍可用下拉手動揀)';}).then(function(){$('cai').disabled=false;});
+}
 $('cOK').onclick=function(){var jobs=[],used={};S.coll.forEach(function(p){if(p.k&&!used[p.k]){used[p.k]=1;jobs.push(toBlob(p.cv,.86).then(function(b){setFile(S.ch+'/'+p.k+'.webp',b);}));}});
   Promise.all(jobs).then(function(){$('mColl').hidden=true;S.coll=[];$('cp').innerHTML='';drawAll();});};
 /* ---------- 預覽 ---------- */
