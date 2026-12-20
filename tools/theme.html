@@ -41,6 +41,9 @@ header h1{font-size:17px;margin:0}select,input,textarea{font:inherit;border:1px 
 <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:8px"><div><div class="tbl" id="tbl">拖牌枱圖入嚟<div class="m">牌同風圈會壓住呢個範圍<br>(要保持乾淨)</div></div>
 <div class="row"><span class="pill" id="tst">未放</span><button class="btn sm" id="bTD">下載版面範本圖</button><label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" id="ckm" checked>顯示避讓框</label><button class="btn sm" id="bTx" hidden>移除</button></div></div>
 <div class="note">要求:16:10、只畫枱面、中間同牌位保持乾淨、四邊四角加節日佈置。頁面會自動裁成 16:10、縮到 1600×1000、轉 WebP。<br><br>遊戲入面,闊屏(寬 ≥900、高 ≥560)先會用牌枱圖,手機版繼續用原本畫面。</div></div></div>
+<div class="card"><h2><i>3b</i>配色(由牌枱圖,Gemini 自動配)</h2><div class="note">Gemini 睇住牌枱圖,為遊戲嘅按鈕、頁面底色、面板同牌背配一套襯得埋嘅顏色。牌背會揀一款低調花紋。可以再微調。</div>
+<div class="row"><button class="btn sm pri" id="bPal">✨ AI 配色</button><span class="note" id="palst">放咗牌枱圖並貼入 Gemini Key 之後撳</span><button class="btn sm" id="bPalX" hidden>清除配色</button></div>
+<div class="row" id="palrow" hidden></div></div>
 <div class="card"><h2><i>4</i>角色圖</h2><div class="tabs" id="ctabs"></div>
 <div class="row"><button class="btn sm" id="bColl">✂ 拼貼圖切割</button><button class="btn sm" id="bRef">⬇ 下載角色參考圖(畀 Gemini 用)</button><button class="btn sm" id="bMulti">📂 一次揀多張(按檔名配對,例如 peng.png)</button><label style="display:flex;gap:4px;align-items:center;margin:0">去底強度 <input type="range" id="tol" min="5" max="80" value="30"><b id="tolv">30</b></label></div>
 <div class="grid" id="g"></div><div class="note" id="gs" style="margin-top:6px"></div></div>
@@ -88,7 +91,7 @@ function pickTheme(id){
   S.files={};S.cur=id||null;var t=S.themes.filter(function(x){return x.id===id})[0];
   S.existing=t?{table:!!t.table,chars:JSON.parse(JSON.stringify(t.chars||{})),v:t.v}:{table:false,chars:{}};
   $('nm').value=t?t.name:'';$('id').value=t?t.id:'';$('id').disabled=!!t;$('el').value=t&&t.elements||'';$('co').value=t&&t.colors||'';
-  $('bDel').hidden=!t;S.info={};drawAll();
+  $('bDel').hidden=!t;S.info={};S.pal=t&&t.pal?JSON.parse(JSON.stringify(t.pal)):null;drawAll();
 }
 $('th').onchange=function(){pickTheme($('th').value)};
 $('bPre').onclick=function(){var p=PRE[$('nm').value.trim()];if(p){$('el').value=p[0];$('co').value=p[1];drawPrompts();}else alert('冇「'+$('nm').value+'」嘅內置建議。內置有:'+Object.keys(PRE).join('、')+'。其他節日請自己填元素同顏色。');};
@@ -196,6 +199,29 @@ $('bTD').onclick=function(){var c=document.createElement('canvas');c.width=1280;
 function tableUrl(){if(S.files['table.webp'])return S.files['table.webp'].url;if(S.existing.table&&S.cur)return'../img/themes/'+S.cur+'/table.webp?v='+(S.existing.v||1);return'';}
 function drawTable(){var u=tableUrl(),t=$('tbl'),im=u?'url("'+u+'")':'none';t.style.backgroundImage=im;t.classList.toggle('has',!!u);t.classList.toggle('nom',!$('ckm').checked);t.firstChild.textContent=u?'':'拖牌枱圖入嚟';
   $('tst').className='pill'+(u?'':' bad');$('tst').textContent=u?(S.files['table.webp']?'新圖 1600×1000':'已上線 ✓'):'未放(遊戲用原本枱布)';$('bTx').hidden=!u;}
+/* ---------- AI 配色:Gemini 睇牌枱圖 → {accent,bg,panel,back,rim,pattern},遊戲自己砌衍生色 ---------- */
+var PALK=[['accent','重點色'],['bg','頁面底'],['panel','面板'],['back','牌背'],['rim','牌背邊']],PATS=[['stripe','斜紋'],['grid','格仔'],['dots','圓點'],['diamond','菱格']];
+function tableBlob(){if(S.files['table.webp'])return Promise.resolve(S.files['table.webp'].blob);var u=tableUrl();if(!u)return Promise.reject(new Error('請先放牌枱圖'));return fetch(u).then(function(r){if(!r.ok)throw new Error('讀唔到已上線嘅牌枱圖');return r.blob();});}
+function palDraw(){var pl=S.pal,row=$('palrow');$('bPalX').hidden=!pl;if(!pl){row.hidden=true;row.innerHTML='';return;}row.hidden=false;
+  row.innerHTML=PALK.map(function(k){return'<label style="margin:0;display:flex;gap:4px;align-items:center;font-weight:400">'+k[1]+'<input type="color" data-pk="'+k[0]+'" value="'+(pl[k[0]]||'#888888')+'" style="padding:0;width:34px;height:26px"></label>'}).join('')+
+  '<label style="margin:0;display:flex;gap:4px;align-items:center;font-weight:400">牌背花紋 <select id="palpat">'+PATS.map(function(x){return'<option value="'+x[0]+'"'+(pl.pattern===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+
+  '<span id="palsm" style="display:inline-block;width:34px;height:46px;border-radius:4px;border:1px solid '+(pl.rim||'#888')+';background:'+palPatCss(pl)+'"></span>';}
+function palPatCss(p){var c1=p.back||'#8a2a22',c2=shade(c1,-.12);if(p.pattern==='grid')return'repeating-linear-gradient(0deg,'+c2+' 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,'+c2+' 0 1px,transparent 1px 4px),'+c1;if(p.pattern==='dots')return'radial-gradient('+c2+' 1px,transparent 1.6px) 0 0/4px 4px,'+c1;if(p.pattern==='diamond')return'repeating-linear-gradient(45deg,'+c2+' 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,'+c2+' 0 1px,transparent 1px 5px),'+c1;return'repeating-linear-gradient(135deg,'+c1+' 0 2px,'+c2+' 2px 5px)';}
+function shade(h,t){var m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return'#000';var n=parseInt(m[1],16),c=[n>>16&255,n>>8&255,n&255].map(function(v){return Math.max(0,Math.min(255,Math.round(t<0?v*(1+t):v+(255-v)*t)))});return'#'+c.map(function(v){return(v<16?'0':'')+v.toString(16)}).join('');}
+$('palrow').addEventListener('input',function(e){var k=e.target.dataset.pk;if(k&&S.pal){S.pal[k]=e.target.value;S.dirtyInfo=true;var sm=$('palsm');if(sm){sm.style.background=palPatCss(S.pal);sm.style.borderColor=S.pal.rim;}drawSum();}});
+$('palrow').addEventListener('change',function(e){if(e.target.id==='palpat'&&S.pal){S.pal.pattern=e.target.value;S.dirtyInfo=true;palDraw();drawSum();}});
+$('bPalX').onclick=function(){S.pal=null;S.dirtyInfo=true;palDraw();drawSum();$('palst').textContent='已清除(遊戲用原本顏色)';};
+$('bPal').onclick=function(){
+  var k='',m=gmCur();try{k=localStorage.getItem('mjt_gkey')||'';}catch(e){}if(!k){$('palst').textContent='請先撳頂部「✨ Gemini Key」貼入 API key';$('mGk').hidden=false;return;}
+  $('palst').textContent='Gemini 睇緊牌枱圖…';$('bPal').disabled=true;
+  tableBlob().then(function(b){return loadImg(b);}).then(function(img){var sc=Math.min(1,640/img.width),c=cvOf(img,Math.round(img.width*sc),Math.round(img.height*sc));return c.toDataURL('image/jpeg',.8).split(',')[1];})
+  .then(function(data){var prompt='呢張係一款香港麻雀手遊嘅牌枱底圖(節日主題:'+themeTxt().n+')。請為遊戲介面配一套襯得埋嘅顏色,只回覆 JSON:{"accent":"#rrggbb","bg":"#rrggbb","panel":"#rrggbb","back":"#rrggbb","rim":"#rrggbb","pattern":"stripe|grid|dots|diamond"}。\n要求:1) accent = 按鈕同重點色,要夠深(白色字放喺上面要睇得清),同枱布色系協調;2) bg = 頁面底色,極淺,帶一點枱圖色調;3) panel = 手牌架同面板色,淺色、暖色或冷色跟枱圖;4) back = 對手牌背嘅主色:低調,色相接近枱布但稍深,唔好太搶眼;5) rim = 牌背細邊色(例如淡金色),同 back 有少少對比;6) pattern = 牌背花紋,揀一個最低調嘅。所有顏色一定要係 6 位 hex。';
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:'image/jpeg',data:data}}]}],generationConfig:{responseMimeType:'application/json',temperature:.3}})});})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));return j;});})
+  .then(function(j){var c=j.candidates&&j.candidates[0],t=c&&c.content&&c.content.parts&&c.content.parts.map(function(x){return x.text||''}).join(''),mm=String(t||'').match(/\{[\s\S]*\}/),o=null;try{o=JSON.parse(mm&&mm[0]);}catch(e){}if(!o)throw new Error('讀唔到 Gemini 嘅配色結果');
+    var hex=/^#[0-9a-f]{6}$/i,pl={};PALK.forEach(function(x){if(!hex.test(o[x[0]]||''))throw new Error('配色結果缺少「'+x[1]+'」');pl[x[0]]=o[x[0]].toLowerCase();});pl.pattern=['stripe','grid','dots','diamond'].indexOf(o.pattern)>=0?o.pattern:'stripe';
+    S.pal=pl;S.dirtyInfo=true;palDraw();drawSum();$('palst').textContent='✅ 配好。預覽見下面;可以再微調,滿意就 Submit。';})
+  .catch(function(e){$('palst').textContent='❌ '+e.message;}).then(function(){$('bPal').disabled=false;});};
 /* ---------- 角色圖格仔 ---------- */
 function slotUrl(ch,k){var p=ch+'/'+k+'.webp';if(S.files[p])return[S.files[p].url,true];if(S.existing.chars[ch]&&(' '+S.existing.chars[ch]+' ').indexOf(' '+k+' ')>=0&&S.cur)return['../img/themes/'+S.cur+'/'+ch+'/'+k+'.webp?v='+(S.existing.v||1),false];return null;}
 function drawChars(){
@@ -284,7 +310,7 @@ function changes(){var l=[],tot=0;Object.keys(S.files).forEach(function(p){l.pus
 function drawSum(){var c=changes();$('sum').innerHTML=c.list.length?'<div style="font-size:13px;color:var(--ink)"><b>新增/更新 '+c.list.length+' 個檔案</b>,共約 '+Math.round(c.size/1024)+' KB</div>'+c.list.map(function(p){return esc(p)}).join('、')+'<br>會 commit 上 <b>'+BR+'</b> → GitHub Pages 約 1–2 分鐘生效 · 唔會觸發 Cloudflare 部署':'未有新圖。放咗圖(或者改咗主題資料)先 Submit。';
   $('bGo').disabled=!$('ok').checked||(!c.list.length&&!S.dirtyInfo)||!$('id').value.trim()||!$('nm').value.trim();}
 $('ok').onchange=drawSum;['nm','id','el','co'].forEach(function(k){$(k).addEventListener('input',function(){S.dirtyInfo=true;drawSum();});});
-function drawAll(){drawTable();drawChars();drawPrompts();drawPreview();drawSum();}
+function drawAll(){palDraw();drawTable();drawChars();drawPrompts();drawPreview();drawSum();}
 /* ---------- Submit(一次 commit:blobs → tree → commit → 更新 ref) ---------- */
 function log(t){var l=$('log');l.hidden=false;l.textContent+=t+'\n';l.scrollTop=1e9;}
 $('bSub').onclick=function(){$('sub').scrollIntoView({behavior:'smooth'});};
@@ -298,6 +324,7 @@ $('bGo').onclick=function(){
     e.name=$('nm').value.trim();e.elements=$('el').value.trim();e.colors=$('co').value.trim();e.v=Date.now();e.chars=e.chars||{};
     paths.forEach(function(p){if(p==='table.webp')e.table=true;else{var a=p.split('/'),ch=a[0],k=a[1].replace('.webp','');var cur=(e.chars[ch]||'').split(' ').filter(Boolean);if(cur.indexOf(k)<0)cur.push(k);e.chars[ch]=cur.join(' ');}});
     if(S.removeTable){e.table=false;}
+    if(S.pal)e.pal=S.pal;else delete e.pal;
     idx=idx.filter(function(t){return t.id!==id}).concat([e]);
     var jobs=paths.map(function(p){return S.files[p].blob.arrayBuffer().then(function(buf){return gh('/repos/'+REPO+'/git/blobs',{method:'POST',body:{content:b64u(buf),encoding:'base64'}}).then(function(b){log('上傳 '+p);entries.push({path:'img/themes/'+id+'/'+p,mode:'100644',type:'blob',sha:b.sha});});});});
     if(S.removeTable)entries.push({path:'img/themes/'+id+'/table.webp',mode:'100644',type:'blob',sha:null});

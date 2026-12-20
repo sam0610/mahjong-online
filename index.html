@@ -14,7 +14,7 @@
 /* Layout: flat dark panels. Opponents stack on top, your own river below, hand + actions docked at the bottom. Cyan marks whose turn it is, coral marks a win, call or last discard. */
 :root{
   --bg:#eceff3; --surface:#ffffff; --surface-2:#f4f6f9; --line:#dde2ea; --line-2:#c5ccd8;
-  --ink:#151a23; --muted:#5d6678; --accent:#0a7f9c; --accent-ink:#ffffff; --hot:#d9432d;
+  --ink:#151a23; --muted:#5d6678; --accent:#0a7f9c; --acc-rgb:10,127,156; --accent-ink:#ffffff; --hot:#d9432d;
   --tile-top:#fffdf7; --tile-bot:#f0ecdf; --tile-side:#98a1b3;
   --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
@@ -64,7 +64,7 @@ button{font:inherit;color:inherit}
 .btn.win{background:var(--hot);border-color:var(--hot);color:#fff;font:900 18px var(--sans);padding:0 22px}
 .btn.sm{height:34px;padding:0 12px;font-size:13px}
 .chip{border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:10px;height:44px;min-width:64px;padding:0 14px;cursor:pointer;font:500 15px var(--sans)}
-.chip.on{border-color:var(--accent);background:rgba(10,127,156,.1);color:var(--accent);font-weight:700}
+.chip.on{border-color:var(--accent);background:rgba(var(--acc-rgb),.1);color:var(--accent);font-weight:700}
 @media (min-width:900px){
  .hero .logo{font-size:clamp(44px,min(6vw,9vh),80px)!important}
  .hero .tag{font-size:clamp(9px,1.1vw,12px)!important;letter-spacing:.08em!important}
@@ -91,12 +91,12 @@ button{font:inherit;color:inherit}
 [data-tile]:not([data-tile="0"]) .t.taken{outline-color:#dfe8f5;background:linear-gradient(#5a6882,#4a566e)}
 .tp-list{display:grid;gap:8px}
 .tp-opt{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font:700 15px var(--sans);color:var(--ink);text-align:left;width:100%}
-.tp-opt.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(10,127,156,.25)}
+.tp-opt.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--acc-rgb),.25)}
 .tp-opt .tp-n{min-width:5.5em}
 .tp-opt .tp-t{display:flex;gap:3px;--tw:26px;pointer-events:none}
 
 /* 房號 */
-.roomtag{font:700 14px var(--mono);letter-spacing:.12em;color:var(--accent);background:rgba(10,127,156,.1);border:1px solid rgba(10,127,156,.3);border-radius:8px;padding:5px 10px;margin-left:12px;white-space:nowrap}
+.roomtag{font:700 14px var(--mono);letter-spacing:.12em;color:var(--accent);background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.3);border-radius:8px;padding:5px 10px;margin-left:12px;white-space:nowrap}
 
 /* tiles */
 .t{width:var(--tw,30px);height:calc(var(--tw,30px)*1.36);display:inline-block;flex:none;position:relative;padding:calc(var(--tw,30px)*.05);margin:0;border:0;
@@ -113,7 +113,7 @@ button{font:inherit;color:inherit}
 /* seats */
 .opps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .seat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;display:grid;gap:8px;min-width:0;position:relative}
-.seat.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,127,156,.16)}
+.seat.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.16)}
 .sh{display:flex;align-items:center;gap:8px;min-width:0}
 .wchip{flex:none;width:26px;height:26px;border-radius:7px;border:1px solid var(--line-2);display:grid;place-items:center;font:700 14px/1 var(--sans);color:var(--accent);background:var(--surface-2)}
 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -197,7 +197,7 @@ button{font:inherit;color:inherit}
 .chtabs{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--surface-2,#eef2f5)}
 .chtabs button{flex:1;height:34px;min-width:0;border:1.5px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font:700 13px var(--sans);display:flex;align-items:center;justify-content:center;gap:4px;padding:0;cursor:pointer}
 .chtabs button.on{background:var(--surface);border-color:var(--accent);color:var(--accent);font-weight:900;box-shadow:0 1px 4px rgba(30,40,60,.18)}
-.chatp .ph.my{border:1.5px dashed var(--accent);background:rgba(10,127,156,.06)}
+.chatp .ph.my{border:1.5px dashed var(--accent);background:rgba(var(--acc-rgb),.06)}
 .chatp .ph.add{border:1.5px dashed var(--line-2);color:var(--muted)}
 .chatp .sub{display:flex;align-items:center;gap:6px;font:700 12px var(--sans);letter-spacing:.08em;color:var(--muted)}
 .chatp .sub small{font-weight:400;letter-spacing:0;color:#8a93a5}
@@ -270,7 +270,7 @@ button{font:inherit;color:inherit}
 .dock{position:sticky;bottom:0;z-index:3;padding:14px 0 10px;background:linear-gradient(180deg,rgba(236,239,243,0),var(--bg) 22px)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px;margin-bottom:6px}
 .mep{display:inline-flex;align-items:center;gap:6px;margin-right:auto;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 4px;white-space:nowrap}
-.mep.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,127,156,.16)}
+.mep.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.16)}
 .mep .sc{margin-left:4px}
 .note{color:var(--muted);font-size:13px}
 .bt{display:inline-flex;gap:1px;--tw:18px}
@@ -325,14 +325,14 @@ button{font:inherit;color:inherit}
 .sp-av{width:38px;height:38px;object-fit:contain;display:block;margin:2px auto 0}
 .sp-edit .sp-seat{cursor:pointer}
 .chg{display:inline-block;margin-top:3px;padding:2px 9px;border-radius:999px;background:#0a7f9c;color:#fff;font:700 11px var(--sans)}
-.sp-seat.pickc{border:3px solid var(--accent);box-shadow:0 0 0 4px rgba(10,127,156,.18)}
+.sp-seat.pickc{border:3px solid var(--accent);box-shadow:0 0 0 4px rgba(var(--acc-rgb),.18)}
 .sp-seat.pickc .chg{background:#065566}
 .chpick{margin-top:10px;padding:10px;border:1px solid #9fbcbc;border-radius:14px;background:#f4f9f9}
 .chpick-h{margin:0 0 8px;font:700 13px var(--sans);color:var(--ink)}
 .chpick-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .chpick-c{min-width:0;border:2px solid #d5e3e4;border-radius:12px;background:#fff;padding:3px 2px;cursor:pointer;font:600 12px var(--sans);color:var(--ink)}
 .chpick-c img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block}
-.chpick-c.on{border-color:var(--accent);background:rgba(10,127,156,.08)}
+.chpick-c.on{border-color:var(--accent);background:rgba(var(--acc-rgb),.08)}
 .sp-seat .pn{display:flex;align-items:center;gap:5px;max-width:100%}
 .sp-seat .pn i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
 .sp-seat .pn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -418,7 +418,7 @@ html,body,button,.t{touch-action:manipulation;-webkit-text-size-adjust:100%}   /
 .plist .empty{color:var(--muted);font-weight:400;border-style:dashed}
 
 .cnt{display:none}
-.btn.auto{border-color:var(--accent);color:var(--accent);font-weight:700;background:rgba(10,127,156,.08)}
+.btn.auto{border-color:var(--accent);color:var(--accent);font-weight:700;background:rgba(var(--acc-rgb),.08)}
 .note.kq{color:var(--hot);font-weight:700;flex:1 1 100%}
 .note.autoon{color:var(--accent);font-weight:700}
 #fz{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(15,20,28,.58);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);text-align:center}
@@ -570,7 +570,7 @@ body.pondmode .sheet{color:var(--ink)}
   .topen .meld,.topen .fl{--tw:calc(var(--pw)*.8)}
   /* 上家/下家:碰上槓打直排,牌橫放 */
   .tseat.ps-l .topen,.tseat.ps-r .topen{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:5px;--tw:calc(var(--sp)*.9)}
-  .tseat.ps-l .topen .meld,.tseat.ps-r .topen .meld,.tseat.ps-l .topen .fl,.tseat.ps-r .topen .fl{--tw:calc(var(--sp)*.9);flex-direction:column;padding:2px;border-radius:8px;background:rgba(10,127,156,.09)}
+  .tseat.ps-l .topen .meld,.tseat.ps-r .topen .meld,.tseat.ps-l .topen .fl,.tseat.ps-r .topen .fl{--tw:calc(var(--sp)*.9);flex-direction:column;padding:2px;border-radius:8px;background:rgba(var(--acc-rgb),.09)}
   .tseat.ps-l .topen .t,.tseat.ps-r .topen .t{width:calc(var(--tw)*1.36);height:var(--tw)}
   .tseat.ps-l .topen .t svg,.tseat.ps-r .topen .t svg{position:absolute;left:50%;top:50%;width:calc(var(--tw)*.9);height:calc(var(--tw)*1.26);transform:translate(-50%,-50%) rotate(90deg)}
   .tseat.ps-r .topen .t svg{transform:translate(-50%,-50%) rotate(-90deg)}
@@ -909,6 +909,14 @@ body.pondmode .sheet{color:var(--ink)}
 html[data-thm]{background:var(--bg) radial-gradient(900px 420px at 50% -10%,#ffffff 0,rgba(236,239,243,0) 70%) no-repeat}
 html[data-thm] body{background:transparent}
 @media (min-width:900px) and (min-height:560px){html[data-thm="t"] .tbl{background:transparent;box-shadow:none}}
+/* 主題配色(AI 由牌枱圖配出嘅 pal):重點色、頁面底色、面板色、牌背。變數由 applyTheme 寫落 <html> */
+html[data-pal]{--accent:var(--p-acc);--acc-rgb:var(--p-accrgb);--bg:var(--p-bg);--surface-2:var(--p-bg2)}
+html[data-pal] .t.back{background:var(--p-bk2);box-shadow:inset 0 0 0 1px var(--p-rim),0 calc(var(--tw,30px)*.07) 0 var(--p-bkd),0 calc(var(--tw,30px)*.12) calc(var(--tw,30px)*.1) rgba(0,0,0,.3)}
+html[data-pal] .rack .t.back{background:var(--p-bk1);box-shadow:inset 0 0 0 1px var(--p-rim),0 calc(var(--tw)*.07) 0 var(--p-bkd),0 calc(var(--tw)*.12) calc(var(--tw)*.1) rgba(0,0,0,.3)}
+html[data-pal] .hb{background:var(--p-bk2);box-shadow:0 3px 0 var(--p-bkd)}
+html[data-pal] .tseat.ps-l .hb,html[data-pal] .tseat.ps-r .hb{background:var(--p-bk2);box-shadow:3px 0 0 var(--p-bkd)}
+html[data-pal] .tseat.ps-r .hb{box-shadow:-3px 0 0 var(--p-bkd)}
+@media (min-width:900px) and (min-height:560px){html[data-pal] .rack{background:linear-gradient(180deg,var(--p-r1),var(--p-r2));border-color:var(--p-rl)}html[data-pal] .plate{background:var(--p-plate)}html[data-pal] .mid,html[data-pal] .mep{border-color:var(--p-rl)}}
 html[data-xmas] .tpool{position:relative;z-index:6}   /* 牌河(白底)喺中間擺設上面:牌多嘅時候擺設會被牌河壓住,唔會遮牌 */
 #xmasL img,#xmasT img{position:absolute;display:block;height:auto;max-width:none}
 html[data-xmas]{background:var(--bg) radial-gradient(900px 420px at 50% -10%,#ffffff 0,rgba(236,239,243,0) 70%) no-repeat}
@@ -3431,7 +3439,34 @@ function setTheme(v){   /* v: ''(無)/ 'xmas' / 主題包 id */
   setXmas(v==='xmas');applyTheme();
 }
 function themeNext(){var o=['','xmas'].concat(THEMES.map(function(t){return t.id;})),i=o.indexOf(themeVal());setTheme(o[(i+1)%o.length]);}
-function applyTheme(){var d=document.documentElement,t=themeCur();if(t)d.setAttribute('data-thm',t.table?'t':'');else d.removeAttribute('data-thm');try{xmasLayer();}catch(e){}}
+/* ---------- 主題配色:index.json 入面 pal = {accent,bg,panel,back,rim,pattern}(Gemini 睇牌枱圖配出),遊戲自己砌出所有衍生色,並保證字睇得清 ---------- */
+var PAL_VARS=['--p-acc','--p-accrgb','--p-bg','--p-bg2','--p-bk1','--p-bk2','--p-bkd','--p-rim','--p-r1','--p-r2','--p-rl','--p-plate'];
+function hx(h){var m=/^#?([0-9a-f]{6})$/i.exec(String(h||'').trim());if(!m)return null;var n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255];}
+function hxs(c){return'#'+c.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return(v<16?'0':'')+v.toString(16)}).join('');}
+function hmix(a,b,t){return[0,1,2].map(function(i){return a[i]+(b[i]-a[i])*t;});}
+function hlum(c){var f=c.map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*f[0]+.7152*f[1]+.0722*f[2];}
+function palPat(c1,c2,pat){
+  if(pat==='grid')return 'repeating-linear-gradient(0deg,'+c2+' 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,'+c2+' 0 1px,transparent 1px 4px),'+c1;
+  if(pat==='dots')return 'radial-gradient('+c2+' 1px,transparent 1.6px) 0 0/4px 4px,'+c1;
+  if(pat==='diamond')return 'repeating-linear-gradient(45deg,'+c2+' 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,'+c2+' 0 1px,transparent 1px 5px),'+c1;
+  return 'repeating-linear-gradient(135deg,'+c1+' 0 2px,'+c2+' 2px 5px)';
+}
+function palVars(p){
+  var W=[255,255,255],K=[0,0,0],ac=hx(p&&p.accent),bg=hx(p&&p.bg),pn=hx(p&&p.panel),bk=hx(p&&p.back);if(!ac||!bg||!pn||!bk)return null;
+  while(hlum(ac)>.3)ac=hmix(ac,K,.2);                 /* 重點色要夠深,白字先睇得清 */
+  if(hlum(bg)<.78)bg=hmix(bg,W,.7);if(hlum(pn)<.7)pn=hmix(pn,W,.65);   /* 底色同面板要夠淺 */
+  var n=0;while(hlum(bk)>.22&&n++<6)bk=hmix(bk,K,.2);n=0;while(hlum(bk)<.015&&n++<6)bk=hmix(bk,W,.15);   /* 牌背:中深,同枱布溝埋 */
+  var rim=hx(p&&p.rim)||hmix(bk,W,.45),pat=p&&p.pattern,v={};
+  var bk2a=bk,bk2b=hmix(bk,K,.12),bk1a=hmix(bk,W,.28),bk1b=hmix(bk,W,.18);
+  v['--p-acc']=hxs(ac);v['--p-accrgb']=ac.map(Math.round).join(',');v['--p-bg']=hxs(bg);v['--p-bg2']=hxs(hmix(pn,W,.4));
+  v['--p-bk2']=palPat(hxs(bk2a),hxs(bk2b),pat);v['--p-bk1']=palPat(hxs(bk1a),hxs(bk1b),pat);v['--p-bkd']=hxs(hmix(bk,K,.5));v['--p-rim']=hxs(hlum(rim)>.5?hmix(rim,K,.15):rim);
+  v['--p-r1']=hxs(hmix(pn,W,.35));v['--p-r2']=hxs(hmix(pn,K,.06));v['--p-rl']=hxs(hmix(pn,K,.14));v['--p-plate']=hxs(hmix(pn,K,.03));return v;
+}
+function applyTheme(){var d=document.documentElement,t=themeCur(),pv=t&&t.pal?palVars(t.pal):null;
+  if(t)d.setAttribute('data-thm',t.table?'t':'');else d.removeAttribute('data-thm');
+  PAL_VARS.forEach(function(k){d.style.removeProperty(k);});
+  if(pv){for(var k in pv)d.style.setProperty(k,pv[k]);d.setAttribute('data-pal','');}else d.removeAttribute('data-pal');
+  try{xmasLayer();}catch(e){}}
 function loadThemes(){
   try{fetch('img/themes/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[];}).then(function(j){THEMES=Array.isArray(j)?j.filter(function(t){return t&&/^[a-z0-9_-]+$/.test(t.id||'');}):[];applyTheme();try{render();}catch(e){}}).catch(function(){});}catch(e){}
 }
@@ -3446,7 +3481,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.20 #49';
+var VERSION='2026.12.20 #50';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -4125,7 +4160,7 @@ function apAdvHTML(){
   var row=function(lab,ts,note){return '<div class="mr"><div class="rl"><b>'+lab+'</b><small>'+note+'</small></div>'+ts.map(mc).join('')+'</div>';};
   var rng=function(a,b){var o=[];for(var i=a;i<b;i++)o.push(i);return o;};
   var h='<div class="ov"><div class="sheet apsheet"><div class="row"><button class="btn sm" data-act="apAdvBack">‹ 返回</button><h2 style="margin:0">進階微調</h2><span style="color:var(--accent);font-weight:700;font-size:14px">'+esc(tgtLabel(T,true))+'</span></div>'+
-    '<div class="melded" style="background:rgba(10,127,156,.08);border-color:rgba(10,127,156,.35)"><small style="color:var(--ink)">目標規則優先:唔屬於目標嘅牌已經鎖死,一律打走、唔碰唔上。你只可以調整目標範圍入面嘅牌。「留」熄咗,上同碰會自動禁用,即係優先打走。</small></div>'+
+    '<div class="melded" style="background:rgba(var(--acc-rgb),.08);border-color:rgba(var(--acc-rgb),.35)"><small style="color:var(--ink)">目標規則優先:唔屬於目標嘅牌已經鎖死,一律打走、唔碰唔上。你只可以調整目標範圍入面嘅牌。「留」熄咗,上同碰會自動禁用,即係優先打走。</small></div>'+
     '<div class="row" style="font-size:12px;color:var(--muted)"><span><b style="display:inline-block;width:22px;text-align:center;background:#1d4e89;color:#fff;border-radius:5px;letter-spacing:0">上</b> 可以上</span><span><b style="display:inline-block;width:22px;text-align:center;background:#d9822b;color:#fff;border-radius:5px;letter-spacing:0">碰</b> 可以碰 / 槓</span><span><b style="display:inline-block;width:22px;text-align:center;background:var(--accent);color:#fff;border-radius:5px;letter-spacing:0">留</b> 會留住</span><i style="flex:1"></i><button class="btn sm" data-act="apAdvReset">還原成目標預設</button></div>'+
     '<div class="apm">'+row('萬',rng(0,9),T.color!=='any'&&T.suit!==0?'鎖定':'')+row('筒',rng(9,18),T.color!=='any'&&T.suit!==1?'鎖定':'')+row('索',rng(18,27),T.color!=='any'&&T.suit!==2?'鎖定':'')+row('字',rng(27,34),T.color==='pure'?'鎖定':'')+'</div>'+
     '<div class="row"><i style="flex:1"></i><button class="btn pri" data-act="apAdvBack">完成</button></div></div></div>';
