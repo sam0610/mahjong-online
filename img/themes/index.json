@@ -20,5 +20,28 @@
    "rim": "#e5c185",
    "pattern": "dots"
   }
+ },
+ {
+  "id": "xmaspack",
+  "name": "聖誕新版",
+  "elements": "聖誕樹、雪人、禮物、鈴鐺、柺杖糖",
+  "colors": "紅色、綠色同白色",
+  "v": 1797769282315,
+  "table": true,
+  "chars": {
+   "peach": "avatar bian draw fang hu kanzhu kong lanpai opening peng shang x1 x10 x2 x3 x4 x5 x6 x7 x8 x9 zimo",
+   "salt": "avatar bian chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 draw fang hu kanzhu kong lanpai opening peng shang zimo",
+   "chick": "avatar",
+   "cai": "avatar bian chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 draw fang hu kanzhu kong lanpai opening peng shang zimo",
+   "mah": "avatar"
+  },
+  "pal": {
+   "accent": "#b3202a",
+   "bg": "#eaf1f6",
+   "panel": "#f5f9fc",
+   "back": "#2f7d4f",
+   "rim": "#c0392b",
+   "pattern": "dots"
+  }
  }
 ]
