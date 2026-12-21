@@ -27,14 +27,15 @@
   "name": "聖誕新版",
   "elements": "聖誕樹、雪人、禮物、鈴鐺、柺杖糖",
   "colors": "紅色、綠色同白色",
-  "v": 1797769282315,
+  "v": 1797833843422,
   "table": true,
   "chars": {
    "peach": "avatar bian draw fang hu kanzhu kong lanpai opening peng shang x1 x10 x2 x3 x4 x5 x6 x7 x8 x9 zimo",
    "salt": "avatar bian chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 draw fang hu kanzhu kong lanpai opening peng shang zimo",
    "chick": "avatar",
    "cai": "avatar bian chat-0 chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 draw fang hu kanzhu kong lanpai opening peng shang zimo",
-   "mah": "avatar"
+   "mah": "avatar",
+   "kirby": "chat-1 chat-0 chat-2 chat-3 chat-4 chat-6 chat-5 chat-7 kanzhu fang draw lanpai shang bian opening zimo kong peng hu avatar"
   },
   "pal": {
    "accent": "#b3202a",
