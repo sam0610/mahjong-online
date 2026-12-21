@@ -1,5 +1,6 @@
 import {createEngine} from './engine.gen.js';
 const TTL=7*24*3600*1000;         // 牌局存檔保留 7 日
+const TRASH_MS=24*3600*1000;      // 被刪除嘅房間,存檔多留 24 小時(誤刪可以救返)
 const SAVE_MS=3000;               // 存檔最多每 3 秒寫一次(免費額度友善)
 
 export class Room{
@@ -42,29 +43,33 @@ export class Room{
   }
   async alarm(){
     if(this.socks.size)return;
+    console.log(JSON.stringify({ev:'alarm-wipe',code:this.code||''}));
     await this.wipe();
   }
   /* 清走房間:索引、存檔、引擎狀態 */
-  async wipe(){
+  async wipe(trash){
     clearTimeout(this.saveT);this.saveT=null;this.pending=null;
     const ns=this.env.NAMES;
     if(ns&&this.code)await ns.get(ns.idFromName('global')).fetch('https://names/names',{method:'POST',body:JSON.stringify({op:'gameDrop',code:this.code})}).catch(()=>{});
     await this.state.storage.deleteAll();
+    if(trash){try{await this.state.storage.put('trash',trash);await this.state.storage.setAlarm(Date.now()+TRASH_MS);}catch(e){console.error('trash',e);}}
     this.idxKey='';
     this.eng=createEngine();
     this.eng.onPersist((snap,now)=>this.persist(snap,now));
     this.eng.onWin(r=>this.hof(r));
   }
   /* 刪除房間:通知所有人,關閉連線,清走一切 */
-  async destroy(){
+  async destroy(by,ip){
     const all=[...this.socks];
+    let snap=null;try{snap=await this.state.storage.get('snap');}catch(e){}
+    console.log(JSON.stringify({ev:'destroy',code:this.code||'',by:by||'',ip:ip||'',socks:all.length,hasSnap:!!snap,hand:snap&&snap.handNo,at:new Date().toISOString()}));
     for(const [ws] of all){try{ws.send(JSON.stringify({t:'gone',msg:'房間已經被刪除。'}));}catch(e){}}   // 先通知晒所有人,因為房主一走引擎會連其他人條線都關
     for(const [ws,o] of all){
       try{o.conn.remoteClose();}catch(e){}
       try{ws.close(1000,'deleted');}catch(e){}
       this.socks.delete(ws);
     }
-    await this.wipe();
+    await this.wipe(snap?{snap,by:by||'',ts:Date.now()}:null);
   }
   ensurePing(){
     if(this.pingT)return;
@@ -86,7 +91,7 @@ export class Room{
       if(!this.eng.exists())return J({err:'搵唔到呢間房(可能已經過期)'},404);
       if(!this.eng.hasName(d.name))return J({err:'呢間房冇你個名'},403);
       if(!this.eng.isOwnerName(d.name))return J({err:'只有房主可以刪除房間'},403);
-      await this.destroy();return J({ok:true});
+      await this.destroy('del:'+String(d.name||'').slice(0,8),req.headers.get('CF-Connecting-IP')||'');return J({ok:true});
     }
     if(req.headers.get('Upgrade')!=='websocket')return new Response('websocket only',{status:426});
     const code=path.split('/').pop().toUpperCase();
@@ -137,7 +142,7 @@ export class Room{
         return;
       }
       if(d.t==='delroom'){   /* 房主刪除房間 */
-        if(accepted&&eng.isOwner(conn))this.destroy();
+        if(accepted&&eng.isOwner(conn))this.destroy('delroom',ip);
         return;
       }
       if(d.t==='ping'||d.t==='pong'){return;}
