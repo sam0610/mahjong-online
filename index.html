@@ -920,6 +920,13 @@ html[data-pal] .tseat.ps-r .hb{box-shadow:-3px 0 0 var(--p-bkd)}
 html[data-mot] .hb{box-shadow:inset 0 0 0 1px var(--p-rim),0 3px 0 var(--p-bkd)}
 html[data-mot] .tseat.ps-l .hb{box-shadow:inset 0 0 0 1px var(--p-rim),3px 0 0 var(--p-bkd)}
 html[data-mot] .tseat.ps-r .hb{box-shadow:inset 0 0 0 1px var(--p-rim),-3px 0 0 var(--p-bkd)}
+html[data-mot] .t.back,html[data-mot] .rack .t.back,html[data-mot] .hb{background:var(--p-bk2)}
+html[data-mot] .t.back{box-shadow:inset 0 0 0 1px var(--p-rim),0 calc(var(--tw,30px)*.07) 0 var(--p-bkd),0 calc(var(--tw,30px)*.12) calc(var(--tw,30px)*.1) rgba(0,0,0,.3)}
+/* 左右家啲牌打橫,牌背圖案跟住轉(同花牌、碰槓一致) */
+html[data-mot] :is(.tseat.ps-l,.tseat.ps-r) .hb,html[data-mot] :is(.tseat.ps-l,.tseat.ps-r) .t.back{position:relative;overflow:hidden;background:var(--p-bkd)}
+html[data-mot] :is(.tseat.ps-l,.tseat.ps-r) .hb::before,html[data-mot] :is(.tseat.ps-l,.tseat.ps-r) .t.back::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--sp)*.9);height:calc(var(--sp)*1.3);border-radius:3px;background:var(--p-bk2);box-shadow:inset 0 0 0 1px var(--p-rim);transform:translate(-50%,-50%) rotate(90deg)}
+html[data-mot] :is(.tseat.ps-l,.tseat.ps-r) .t.back::before{width:var(--tw);height:calc(var(--tw)*1.36)}
+html[data-mot] .tseat.ps-r .hb::before,html[data-mot] .tseat.ps-r .t.back::before{transform:translate(-50%,-50%) rotate(-90deg)}
 @media (min-width:900px) and (min-height:560px){html[data-pal] .rack{background:linear-gradient(180deg,var(--p-r1),var(--p-r2));border-color:var(--p-rl)}html[data-pal] .plate{background:var(--p-plate)}html[data-pal] .mid,html[data-pal] .mep{border-color:var(--p-rl)}}
 html[data-xmas] .tpool{position:relative;z-index:6}   /* 牌河(白底)喺中間擺設上面:牌多嘅時候擺設會被牌河壓住,唔會遮牌 */
 #xmasL img,#xmasT img{position:absolute;display:block;height:auto;max-width:none}
@@ -3482,7 +3489,10 @@ function applyTheme(){var d=document.documentElement,t=themeCur(),pv=t&&t.pal?pa
   if(t)d.setAttribute('data-thm',t.table?'t':'');else d.removeAttribute('data-thm');
   PAL_VARS.forEach(function(k){d.style.removeProperty(k);});
   if(pv){for(var k in pv)d.style.setProperty(k,pv[k]);d.setAttribute('data-pal','');}else d.removeAttribute('data-pal');
-  if(pv&&palMotif(t.pal))d.setAttribute('data-mot','');else d.removeAttribute('data-mot');
+  var bi=t&&t.back?(hx(t.backc)||[90,40,40]):null;   /* 牌背圖(Gemini 出,img/themes/<id>/back.webp)> 圖案 mpath > 花紋;backc = 圖嘅底色 */
+  if(bi){var bu='url("'+new URL('img/themes/'+t.id+'/back.webp?v='+(t.v||1),document.baseURI).href+'") center/cover no-repeat,'+hxs(bi);
+    d.style.setProperty('--p-bk1',bu);d.style.setProperty('--p-bk2',bu);d.style.setProperty('--p-bkd',hxs(hmix(bi,[0,0,0],.5)));d.style.setProperty('--p-rim',hxs(hmix(bi,[255,255,255],.35)));}
+  if(bi||pv&&palMotif(t.pal))d.setAttribute('data-mot','');else d.removeAttribute('data-mot');
   try{xmasLayer();}catch(e){}}
 function loadThemes(){
   try{fetch('img/themes/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[];}).then(function(j){THEMES=Array.isArray(j)?j.filter(function(t){return t&&/^[a-z0-9_-]+$/.test(t.id||'');}):[];applyTheme();try{render();}catch(e){}}).catch(function(){});}catch(e){}
@@ -3560,7 +3570,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.22 #58';
+var VERSION='2026.12.22 #59';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};

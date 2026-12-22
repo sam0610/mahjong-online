@@ -47,5 +47,6 @@
 - 遊戲啟動 `loadChars()` 讀 `index.json`,推入 `CH_CHARS` / `CHAT_CH` / `CHARS` / `CH_WAIT`;`chImg` 對自訂角色用 `key → opening → avatar`。節日主題包入面亦可以放自訂角色嘅節日版。
 - 伺服器 / 引擎只驗角色 id 格式(`chOkId`),唔再用固定白名單,所以加角色唔使重新部署 Worker(但今次改引擎要部署一次)。
 - **節日牌背**(Sam 揀定:白色圖案、透明 80%):`pal.motif`(名)+ `pal.mpath`(100×100 單一 SVG path)+ `pal.mo`(透明度 %)。圖案定義只喺工具頁 `MOTS`,Submit 時連 path 寫入 `index.json`,所以加新圖案唔使改遊戲;遊戲由 `palMotif()` 畫,底色用 `pal.back`。冇 `mpath` 就用返 `pattern` 花紋。`xmaspack` 未轉(Sam 話聖誕唔郁)。
+- **牌背圖**(Gemini 出,優先過上面嘅圖案):`img/themes/<id>/back.webp`(直向 19:26,304×416),`index.json` 主題有 `back:1` + `backc`(圖嘅底色,做牌邊同側面)。工具頁 3c 上載,`backFile()` 自動裁白邊、圓角、陰影。左右家啲牌打橫,圖案用 `::before` 跟牌轉 ±90°(同花牌一致;Sam 話唔轉好怪),唔好改返企直。
 - 配色(`pal`)已寫入主題 `index.json`,由遊戲 `palVars()` 套用。
 
