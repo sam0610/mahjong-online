@@ -3489,8 +3489,23 @@ function themeLayer(){
 /* 拼接枱布(主題 index.json 有 layout 先用,冇就成張拉闊):底紋平鋪 + 四角裝飾各自貼角 + 中間擺設跟住風圈,全部等比縮放,唔變形。
    layout(原圖像素):w,h 原圖大細;tile [x,y,闊,高] 乾淨底紋;tl/tr/bl/br [x0,y0,x1,y1] 四角;mid [x0,y0,x1,y1];midc [x,y] 風圈中心;midr 擺設圈闊;fade 淡出闊度 */
 var THM_IMG={u:'',im:null,ok:false};
+/* 自動拼接(主題 index.json 有 auto):theme-auto.js 認出底紋同裝飾再拼;未載好 / 認唔到就用返成張拉闊 */
+var THM_AUTO={u:'',b:null},THM_JS=null;
+function thmAuto(L,t,r,pl,cv){
+  var src='img/themes/'+t.id+'/table.webp?v='+(t.v||1);
+  if(THM_AUTO.u!==src){var A=THM_AUTO={u:src,b:null};
+    if(!THM_JS)THM_JS=new Promise(function(ok,no){var s=document.createElement('script');s.src='theme-auto.js?v='+encodeURIComponent(VERSION);s.onload=ok;s.onerror=function(){THM_JS=null;s.remove();no();};document.head.appendChild(s);});
+    THM_JS.then(function(){var im=new Image();im.onload=function(){if(THM_AUTO!==A)return;A.b=ThmAuto.build(im);if(A.b)themeLayer();};im.src=src;}).catch(function(){});}
+  var b=THM_AUTO.b;if(!b){if(cv)cv.remove();return;}
+  var q=pl&&pl.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1),pc=q&&q.width?[q.left+q.width/2-r.left,q.top+q.height/2-r.top,q.width]:[r.width/2,r.height/2,0],
+    key=[src,r.width,r.height,dp].concat(pc).map(function(x){return typeof x==='number'?Math.round(x*10)/10:x;}).join('|');
+  if(cv&&cv.getAttribute('data-k')===key)return;
+  if(!cv){cv=document.createElement('canvas');L.appendChild(cv);}
+  cv.setAttribute('data-k',key);try{ThmAuto.draw(cv,b,r.width,r.height,dp,pc);}catch(e){cv.remove();THM_AUTO.b=null;}
+}
 function thmCompose(L,t,r,pl){
   var o=t.layout,cv=L.querySelector('canvas');
+  if(!o&&t.auto){thmAuto(L,t,r,pl,cv);return;}
   if(!o||!o.tile||!o.w||!o.h){if(cv)cv.remove();return;}
   var src='img/themes/'+t.id+'/table.webp?v='+(t.v||1);
   if(THM_IMG.u!==src){var im=new Image();THM_IMG={u:src,im:im,ok:false};im.onload=function(){if(THM_IMG.im===im){THM_IMG.ok=true;themeLayer();}};im.src=src;}
@@ -3536,7 +3551,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.22 #56';
+var VERSION='2026.12.22 #57';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};

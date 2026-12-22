@@ -20,7 +20,8 @@
    "back": "#c69c6d",
    "rim": "#e5c185",
    "pattern": "dots"
-  }
+  },
+  "auto": 1
  },
  {
   "id": "xmaspack",
