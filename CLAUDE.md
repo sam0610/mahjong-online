@@ -46,5 +46,6 @@
 - 工具頁 `tools/theme.html` 下拉揀「👤 自訂角色(基本款)」:新增 / 刪除角色(代號 `^[a-z0-9_-]{2,20}$` + 名),最少要有 頭像 + 開場,其餘動作冇圖就用開場圖。Submit 寫去 `img/characters/<id>/<key>.webp` + `img/characters/index.json`(`[{id,name,keys,v}]`)。
 - 遊戲啟動 `loadChars()` 讀 `index.json`,推入 `CH_CHARS` / `CHAT_CH` / `CHARS` / `CH_WAIT`;`chImg` 對自訂角色用 `key → opening → avatar`。節日主題包入面亦可以放自訂角色嘅節日版。
 - 伺服器 / 引擎只驗角色 id 格式(`chOkId`),唔再用固定白名單,所以加角色唔使重新部署 Worker(但今次改引擎要部署一次)。
+- **節日牌背**(Sam 揀定:白色圖案、透明 80%):`pal.motif`(名)+ `pal.mpath`(100×100 單一 SVG path)+ `pal.mo`(透明度 %)。圖案定義只喺工具頁 `MOTS`,Submit 時連 path 寫入 `index.json`,所以加新圖案唔使改遊戲;遊戲由 `palMotif()` 畫,底色用 `pal.back`。冇 `mpath` 就用返 `pattern` 花紋。`xmaspack` 未轉(Sam 話聖誕唔郁)。
 - 配色(`pal`)已寫入主題 `index.json`,由遊戲 `palVars()` 套用。
 

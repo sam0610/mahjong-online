@@ -917,6 +917,9 @@ html[data-pal] .rack .t.back{background:var(--p-bk1);box-shadow:inset 0 0 0 1px 
 html[data-pal] .hb{background:var(--p-bk2);box-shadow:0 3px 0 var(--p-bkd)}
 html[data-pal] .tseat.ps-l .hb,html[data-pal] .tseat.ps-r .hb{background:var(--p-bk2);box-shadow:3px 0 0 var(--p-bkd)}
 html[data-pal] .tseat.ps-r .hb{box-shadow:-3px 0 0 var(--p-bkd)}
+html[data-mot] .hb{box-shadow:inset 0 0 0 1px var(--p-rim),0 3px 0 var(--p-bkd)}
+html[data-mot] .tseat.ps-l .hb{box-shadow:inset 0 0 0 1px var(--p-rim),3px 0 0 var(--p-bkd)}
+html[data-mot] .tseat.ps-r .hb{box-shadow:inset 0 0 0 1px var(--p-rim),-3px 0 0 var(--p-bkd)}
 @media (min-width:900px) and (min-height:560px){html[data-pal] .rack{background:linear-gradient(180deg,var(--p-r1),var(--p-r2));border-color:var(--p-rl)}html[data-pal] .plate{background:var(--p-plate)}html[data-pal] .mid,html[data-pal] .mep{border-color:var(--p-rl)}}
 html[data-xmas] .tpool{position:relative;z-index:6}   /* 牌河(白底)喺中間擺設上面:牌多嘅時候擺設會被牌河壓住,唔會遮牌 */
 #xmasL img,#xmasT img{position:absolute;display:block;height:auto;max-width:none}
@@ -3459,6 +3462,11 @@ function palPat(c1,c2,pat){
   if(pat==='diamond')return 'repeating-linear-gradient(45deg,'+c2+' 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,'+c2+' 0 1px,transparent 1px 5px),'+c1;
   return 'repeating-linear-gradient(135deg,'+c1+' 0 2px,'+c2+' 2px 5px)';
 }
+/* 節日牌背圖案:pal.mpath = 一條 SVG path(100×100,工具頁寫入,所以加新圖案唔使改遊戲),一律白色;pal.mo = 透明度 %(預設 80) */
+function palMotif(p){
+  var d=p&&p.mpath,o=p&&typeof p.mo==='number'?p.mo:80;if(typeof d!=='string'||d.length>4000||!/^M[MLHVCSQTAZmlhvcsqtaz0-9 .,-]+$/.test(d))return'';
+  return'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#fff" fill-opacity="'+(1-Math.max(0,Math.min(95,o))/100).toFixed(2)+'" d="'+d+'"/></svg>')+'") center/contain no-repeat,';
+}
 function palVars(p){
   var W=[255,255,255],K=[0,0,0],ac=hx(p&&p.accent),bg=hx(p&&p.bg),pn=hx(p&&p.panel),bk=hx(p&&p.back);if(!ac||!bg||!pn||!bk)return null;
   while(hlum(ac)>.3)ac=hmix(ac,K,.2);                 /* 重點色要夠深,白字先睇得清 */
@@ -3467,13 +3475,14 @@ function palVars(p){
   var rim=hx(p&&p.rim)||hmix(bk,W,.45),pat=p&&p.pattern,v={};
   var bk2a=bk,bk2b=hmix(bk,K,.12),bk1a=hmix(bk,W,.28),bk1b=hmix(bk,W,.18);
   v['--p-acc']=hxs(ac);v['--p-accrgb']=ac.map(Math.round).join(',');v['--p-bg']=hxs(bg);v['--p-bg2']=hxs(hmix(pn,W,.4));
-  v['--p-bk2']=palPat(hxs(bk2a),hxs(bk2b),pat);v['--p-bk1']=palPat(hxs(bk1a),hxs(bk1b),pat);v['--p-bkd']=hxs(hmix(bk,K,.5));v['--p-rim']=hxs(hlum(rim)>.5?hmix(rim,K,.15):rim);
+  v['--p-bk2']=palPat(hxs(bk2a),hxs(bk2b),pat);v['--p-bk1']=palPat(hxs(bk1a),hxs(bk1b),pat);var mo=palMotif(p);if(mo)v['--p-bk1']=v['--p-bk2']=mo+'linear-gradient(135deg,'+hxs(bk2a)+','+hxs(hmix(bk,K,.18))+')';v['--p-bkd']=hxs(hmix(bk,K,.5));v['--p-rim']=hxs(hlum(rim)>.5?hmix(rim,K,.15):rim);
   v['--p-r1']=hxs(hmix(pn,W,.35));v['--p-r2']=hxs(hmix(pn,K,.06));v['--p-rl']=hxs(hmix(pn,K,.14));v['--p-plate']=hxs(hmix(pn,K,.03));return v;
 }
 function applyTheme(){var d=document.documentElement,t=themeCur(),pv=t&&t.pal?palVars(t.pal):null;
   if(t)d.setAttribute('data-thm',t.table?'t':'');else d.removeAttribute('data-thm');
   PAL_VARS.forEach(function(k){d.style.removeProperty(k);});
   if(pv){for(var k in pv)d.style.setProperty(k,pv[k]);d.setAttribute('data-pal','');}else d.removeAttribute('data-pal');
+  if(pv&&palMotif(t.pal))d.setAttribute('data-mot','');else d.removeAttribute('data-mot');
   try{xmasLayer();}catch(e){}}
 function loadThemes(){
   try{fetch('img/themes/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[];}).then(function(j){THEMES=Array.isArray(j)?j.filter(function(t){return t&&/^[a-z0-9_-]+$/.test(t.id||'');}):[];applyTheme();try{render();}catch(e){}}).catch(function(){});}catch(e){}
@@ -3551,7 +3560,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.22 #57';
+var VERSION='2026.12.22 #58';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
