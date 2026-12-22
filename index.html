@@ -905,7 +905,7 @@ body.pondmode .sheet{color:var(--ink)}
 #xmasL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;background:linear-gradient(rgba(150,170,190,.18),rgba(150,170,190,.18)),url(img/xmas-deco/bg.webp) repeat center/420px auto}
 #xmasT{position:fixed;z-index:5;pointer-events:none}
 /* ---------- 節日主題包(img/themes/<id>/;設定 → 節日主題 揀)。牌枱底圖畫喺 #thmL(墊喺牌底),淨係闊屏 ---------- */
-#thmL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;background:center/cover no-repeat}
+#thmL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;background:center/100% 100% no-repeat}   /* 拉闊貼合:枱面比例隨視窗高度變,cover 會裁走四角裝飾 */
 html[data-thm]{background:var(--bg) radial-gradient(900px 420px at 50% -10%,#ffffff 0,rgba(236,239,243,0) 70%) no-repeat}
 html[data-thm] body{background:transparent}
 @media (min-width:900px) and (min-height:560px){html[data-thm="t"] .tbl{background:transparent;box-shadow:none}}
@@ -3502,7 +3502,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.20 #54';
+var VERSION='2026.12.22 #55';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
