@@ -799,6 +799,20 @@ body.pondmode .sheet{color:var(--ink)}
   .rack.me .rm{border-top:0;padding-top:0;margin-top:0;margin-left:auto;flex-wrap:nowrap}
   .rack.me .rm .sep{display:block}
   .rack.me .meld,.rack.me .fl{--tw:calc(var(--hw)*.72)}
+  /* 動作掣多過一行就轉行,唔好俾 PASS 等掣推出畫面(成頁唔捲得,出咗界就撳唔到);有得食碰時收起名牌同細掣留位 */
+  .actions{flex-wrap:wrap}
+  .actions:has(.alert)>.mep,.actions:has(.alert)>.btn.sm{display:none}
+  .actions .alert{flex:1 1 90px;min-width:90px}
+  .actions .claimrow{flex:0 1 auto;flex-wrap:wrap;max-width:100%}
+  .pond .plg{gap:0 6px}
+  .pond .lg{min-width:10px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:780px){.pond .pc{display:none}}
+/* 直向:頂欄(開房多咗房號牌)唔可以撐闊成個版面,否則右邊啲掣會出界 */
+@media (max-width:640px) and (orientation:portrait){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .top:has(.roomtag:not([hidden])) h1{font-size:0}
+  .top:has(.roomtag:not([hidden])) h1 .logo{margin-right:0;vertical-align:middle}
 }
 .coaxb{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);height:24px;min-height:0;padding:0 9px;border-radius:12px;border:1.5px solid #16403f;background:#fff;color:#16403f;font:700 12px/1 var(--sans,sans-serif);white-space:nowrap;z-index:3}
 .coaxb.on{background:#d9432d;border-color:#d9432d;color:#fff}
@@ -3570,7 +3584,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.22 #59';
+var VERSION='2026.12.22 #60';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -4766,7 +4780,22 @@ function boot2(){
   });
   document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.id==='chatin'){e.preventDefault();handleAct('chatSend',null);return;}if(e.key==='Escape'&&U.chatOpen){U.chatOpen=false;U.chatEdit=false;draw();}if(e.key==='Enter'&&U.joinGate&&e.target&&e.target.id==='gname'){e.preventDefault();gateGo();}else if(e.key==='Enter'&&U.cheatAsk&&e.target&&e.target.id==='cheatpw'){e.preventDefault();cheatSet(true,e.target.value);}});
   document.addEventListener('click',onClick);
-  window.addEventListener('resize',function(){try{fitSide();}catch(e){}fitSetup();try{xmasLayer();}catch(e){}});
+  /* 轉屏 / 改窗口:浮動層(聊天記錄掣、氣泡、莊位、角色圖)係用座標擺位,要跟住重新擺,否則會停喺舊位遮住其他掣 */
+  function relayout(){
+    try{fitSide();}catch(e){}fitSetup();try{xmasLayer();}catch(e){}
+    if(V&&!U.pondMode){try{qzLayer();chatLayer();chatLog();evtShow();}catch(e){}}
+  }
+  /* iOS Safari 轉屏後,尺寸要遲少少先啱,而且成頁可能仲留住捲動位移(畫面同撳掣位置錯開):捲返去頂 */
+  function unscroll(){
+    var t=document.activeElement&&document.activeElement.tagName;
+    if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;   /* 打緊字(鍵盤開住)唔好郁 */
+    if(!window.matchMedia('(max-width:640px),(orientation:landscape) and (max-height:540px)').matches)return;
+    if(window.scrollX||window.scrollY||document.body.scrollTop||document.body.scrollLeft){window.scrollTo(0,0);document.body.scrollTop=0;document.body.scrollLeft=0;}
+  }
+  var rotT=[];
+  function rotated(){rotT.forEach(clearTimeout);rotT=[60,300,700].map(function(ms){return setTimeout(function(){unscroll();relayout();},ms);});}
+  window.addEventListener('resize',function(){relayout();rotated();});
+  window.addEventListener('orientationchange',rotated);
   document.addEventListener('input',onInput);
   try{U.name=localStorage.getItem('mj_name')||'';}catch(e){}
   setTimeout(fetchGames,300);
