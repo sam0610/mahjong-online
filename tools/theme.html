@@ -365,8 +365,8 @@ $('bGo').onclick=function(){
   gh('/repos/'+REPO+'/git/ref/heads/'+BR).then(function(r){base=r.object.sha;return gh('/repos/'+REPO+'/git/commits/'+base);}).then(function(cm){base={commit:base,tree:cm.tree.sha};log('讀到 '+BR+' 最新版本');return readJSON('img/themes/index.json');})
   .then(function(idx){idx=Array.isArray(idx)?idx:[];var e=idx.filter(function(t){return t.id===id})[0]||{id:id,chars:{}};
     e.name=$('nm').value.trim();e.elements=$('el').value.trim();e.colors=$('co').value.trim();e.v=Date.now();e.chars=e.chars||{};
-    paths.forEach(function(p){if(p==='table.webp')e.table=true;else{var a=p.split('/'),ch=a[0],k=a[1].replace('.webp','');var cur=(e.chars[ch]||'').split(' ').filter(Boolean);if(cur.indexOf(k)<0)cur.push(k);e.chars[ch]=cur.join(' ');}});
-    if(S.removeTable){e.table=false;}
+    paths.forEach(function(p){if(p==='table.webp'){e.table=true;delete e.layout;/* 換咗圖,舊拼接位置唔啱用 */}else{var a=p.split('/'),ch=a[0],k=a[1].replace('.webp','');var cur=(e.chars[ch]||'').split(' ').filter(Boolean);if(cur.indexOf(k)<0)cur.push(k);e.chars[ch]=cur.join(' ');}});
+    if(S.removeTable){e.table=false;delete e.layout;}
     if(S.pal)e.pal=S.pal;else delete e.pal;
     idx=idx.filter(function(t){return t.id!==id}).concat([e]);
     var jobs=paths.map(function(p){return S.files[p].blob.arrayBuffer().then(function(buf){return gh('/repos/'+REPO+'/git/blobs',{method:'POST',body:{content:b64u(buf),encoding:'base64'}}).then(function(b){log('上傳 '+p);entries.push({path:'img/themes/'+id+'/'+p,mode:'100644',type:'blob',sha:b.sha});});});});

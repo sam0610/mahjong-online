@@ -905,7 +905,8 @@ body.pondmode .sheet{color:var(--ink)}
 #xmasL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;background:linear-gradient(rgba(150,170,190,.18),rgba(150,170,190,.18)),url(img/xmas-deco/bg.webp) repeat center/420px auto}
 #xmasT{position:fixed;z-index:5;pointer-events:none}
 /* ---------- 節日主題包(img/themes/<id>/;設定 → 節日主題 揀)。牌枱底圖畫喺 #thmL(墊喺牌底),淨係闊屏 ---------- */
-#thmL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;background:center/100% 100% no-repeat}   /* 拉闊貼合:枱面比例隨視窗高度變,cover 會裁走四角裝飾 */
+#thmL{position:fixed;z-index:-1;pointer-events:none;border-radius:28px;overflow:hidden;background:center/100% 100% no-repeat}
+#thmL canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}   /* 拉闊貼合:枱面比例隨視窗高度變,cover 會裁走四角裝飾 */
 html[data-thm]{background:var(--bg) radial-gradient(900px 420px at 50% -10%,#ffffff 0,rgba(236,239,243,0) 70%) no-repeat}
 html[data-thm] body{background:transparent}
 @media (min-width:900px) and (min-height:560px){html[data-thm="t"] .tbl{background:transparent;box-shadow:none}}
@@ -3483,6 +3484,39 @@ function themeLayer(){
   if(!L){L=document.createElement('div');L.id='thmL';L.setAttribute('aria-hidden','true');document.body.appendChild(L);}
   L.hidden=false;L.style.left=r.left+'px';L.style.top=r.top+'px';L.style.width=r.width+'px';L.style.height=r.height+'px';
   var u='url(img/themes/'+t.id+'/table.webp?v='+(t.v||1)+')';if(L.getAttribute('data-u')!==u){L.setAttribute('data-u',u);L.style.backgroundImage=u;}
+  thmCompose(L,t,r,tb.querySelector('.plate'));
+}
+/* 拼接枱布(主題 index.json 有 layout 先用,冇就成張拉闊):底紋平鋪 + 四角裝飾各自貼角 + 中間擺設跟住風圈,全部等比縮放,唔變形。
+   layout(原圖像素):w,h 原圖大細;tile [x,y,闊,高] 乾淨底紋;tl/tr/bl/br [x0,y0,x1,y1] 四角;mid [x0,y0,x1,y1];midc [x,y] 風圈中心;midr 擺設圈闊;fade 淡出闊度 */
+var THM_IMG={u:'',im:null,ok:false};
+function thmCompose(L,t,r,pl){
+  var o=t.layout,cv=L.querySelector('canvas');
+  if(!o||!o.tile||!o.w||!o.h){if(cv)cv.remove();return;}
+  var src='img/themes/'+t.id+'/table.webp?v='+(t.v||1);
+  if(THM_IMG.u!==src){var im=new Image();THM_IMG={u:src,im:im,ok:false};im.onload=function(){if(THM_IMG.im===im){THM_IMG.ok=true;themeLayer();}};im.src=src;}
+  im=THM_IMG.im;
+  if(!THM_IMG.ok||im.naturalWidth!==o.w||im.naturalHeight!==o.h){if(cv)cv.remove();return;}   /* 未載好 / 圖換咗大細:用返成張拉闊 */
+  var W=r.width,H=r.height,dp=Math.min(2,window.devicePixelRatio||1),q=pl&&pl.getBoundingClientRect(),hq=!!(q&&q.width),
+    pc=hq?[q.left+q.width/2-r.left,q.top+q.height/2-r.top,q.width]:[W/2,H/2,0],key=[src,W,H,dp].concat(pc).map(function(x){return typeof x==='number'?Math.round(x*10)/10:x;}).join('|');
+  if(cv&&cv.getAttribute('data-k')===key)return;
+  if(!cv){cv=document.createElement('canvas');L.appendChild(cv);}
+  cv.setAttribute('data-k',key);cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);
+  var c=cv.getContext('2d'),s=Math.min(W/o.w,H/o.h*1.3),F=o.fade||50,T=o.tile;
+  c.scale(dp,dp);c.imageSmoothingQuality='high';
+  var tc=document.createElement('canvas');tc.width=T[2];tc.height=T[3];tc.getContext('2d').drawImage(im,T[0],T[1],T[2],T[3],0,0,T[2],T[3]);
+  c.save();c.scale(s,s);c.translate(T[0]%T[2]-T[2],T[1]%T[3]-T[3]);c.fillStyle=c.createPattern(tc,'repeat');c.fillRect(0,0,W/s+2*T[2],H/s+2*T[3]);c.restore();
+  function piece(b,k,x,y,fd){   /* fd:[左,上,右,下] 邊條邊要淡出 */
+    var w=(b[2]-b[0])*k,h=(b[3]-b[1])*k,e=document.createElement('canvas');e.width=Math.ceil(w*dp);e.height=Math.ceil(h*dp);
+    var g=e.getContext('2d');g.scale(dp,dp);g.imageSmoothingQuality='high';g.drawImage(im,b[0],b[1],b[2]-b[0],b[3]-b[1],0,0,w,h);g.globalCompositeOperation='destination-in';
+    [[fd[0],fd[2],w,0],[fd[1],fd[3],0,h]].forEach(function(d){var G=g.createLinearGradient(0,0,d[2],d[3]),f=F*k/(d[2]||d[3]);
+      G.addColorStop(0,d[0]?'rgba(0,0,0,0)':'#000');G.addColorStop(f,'#000');G.addColorStop(1-f,'#000');G.addColorStop(1,d[1]?'rgba(0,0,0,0)':'#000');g.fillStyle=G;g.fillRect(0,0,w+1,h+1);});
+    c.drawImage(e,x,y,w,h);
+  }
+  if(o.tl)piece(o.tl,s,0,0,[0,0,1,1]);
+  if(o.tr)piece(o.tr,s,W-(o.tr[2]-o.tr[0])*s,0,[1,0,0,1]);
+  if(o.bl)piece(o.bl,s,0,H-(o.bl[3]-o.bl[1])*s,[0,1,1,0]);
+  if(o.br)piece(o.br,s,W-(o.br[2]-o.br[0])*s,H-(o.br[3]-o.br[1])*s,[1,1,0,0]);
+  if(o.mid&&o.midc){var m=o.mid,ms=Math.max(Math.min(W/o.w,H*.62/(m[3]-m[1]-F)),pc[2]*1.3/(o.midr||1e9));piece(m,ms,pc[0]-(o.midc[0]-m[0])*ms,pc[1]-(o.midc[1]-m[1])*ms,[1,1,1,1]);}
 }
 /* ---------- 自訂角色:img/characters/index.json = [{id,name,keys,v}],圖喺 img/characters/<id>/<key>.webp;冇嘅 key 用「開場」代替 ---------- */
 var CUSTOM={};
@@ -3502,7 +3536,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.22 #55';
+var VERSION='2026.12.22 #56';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};

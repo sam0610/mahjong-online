@@ -37,6 +37,7 @@
 ## 節日主題包(2026.12 起,通用做法)
 - 新節日唔使再改遊戲程式:用 `tools/theme.html`(GitHub Pages 上面,網址 `…/tools/theme.html`)。Sam 貼 Gemini 出嘅圖,撳 Submit,頁面經 GitHub API(Sam 自己嘅 fine-grained token,存喺佢部機 `localStorage`)一次 commit 上 `main`。
 - 主題包位置:`img/themes/<id>/table.webp`(闊屏牌枱底圖,16:10,1600×1000)+ `img/themes/<id>/<角色>/<key>.webp`;`img/themes/index.json` 列出所有主題(`id`、`name`、`v`、`table`、`chars`)。遊戲啟動時讀 `index.json`(`loadThemes`),冇圖就用返原圖。
+- **枱布拼接(`layout`,可選)**:`index.json` 主題有 `layout` 就由 `thmCompose()` 用 canvas 拼枱布:底紋平鋪(`tile`)+ 四角裝飾貼角(`tl/tr/bl/br`)+ 中間擺設跟風圈(`mid/midc/midr`),全部等比縮放,任何窗口都唔變形。座標係原圖像素,`w/h` 要同圖一致,唔一致或者冇 `layout` 就成張拉闊(`100% 100%`)。而家只有 `xmaspack` 有;工具頁換枱布圖會自動刪走 `layout`,要重新量。
 - 遊戲設定 → 「節日主題」逐個切換:無 → 聖誕(舊版,照舊) → 主題包。主題包同聖誕二揀一。手機版冇牌枱,所以只有闊屏牌枱底圖。
 - 工具頁負責去白底、加白邊、縮細、轉 WebP、拼貼圖切割同 Gemini 提示詞。改咗角色 key(`SL`)要同遊戲 `chImg` 用嘅 key 一致。
 
