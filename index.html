@@ -807,7 +807,55 @@ body.pondmode .sheet{color:var(--ink)}
   .pond .plg{gap:0 6px}
   .pond .lg{min-width:10px}
 }
-@media (orientation:landscape) and (max-height:540px) and (max-width:780px){.pond .pc{display:none}}
+@media (orientation:landscape) and (max-height:540px) and (max-width:780px){.pond .pc{display:none}.actions .claimrow{gap:5px}.actions .claimrow .btn.big{padding:0 6px}.actions .claimrow .btn.win{padding:0 10px}}
+/* ---- 手機打橫「一人一行」:每家一行(名牌 → 佢打過嘅牌 → 碰槓花),一眼睇到邊個打邊隻牌。
+   擲骰、完場、除錯睇牌時 body 冇 lrows,用返上面嘅舊版面。牌嘅大細由 fitRows() 計 ---- */
+#lrows,#dpop{display:none}
+@media (orientation:landscape) and (max-height:540px){
+  body.lrows .app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;gap:4px 8px}
+  body.lrows .opps,body.lrows .pond{display:none}
+  body.lrows .mid{grid-column:1;grid-row:1;flex-wrap:nowrap;min-width:0}
+  body.lrows.haschat .mid{padding-left:34px}
+  body.lrows .mid .mi{white-space:nowrap}
+  body.lrows .top{grid-column:2;grid-row:1;padding-top:3px}
+  body.lrows .top .btn.sm{height:26px;min-height:26px}
+  body.lrows .top .quantag{height:26px}
+  body.lrows .dock{grid-column:1/3;grid-row:3}
+  body.lrows #lrows{display:grid;grid-column:1/3;grid-row:2;grid-auto-rows:minmax(0,1fr);gap:3px;min-height:0;position:relative}
+  .ln{position:relative;display:grid;grid-template-columns:152px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:0;background:var(--surface);border-radius:9px;border-left:6px solid var(--c);padding:0 8px 0 6px;box-shadow:0 0 0 1px var(--line)}
+  .ln.on{box-shadow:0 0 0 2px var(--c)}
+  .ln.on::before{content:"";position:absolute;inset:0;background:var(--c);opacity:.1;border-radius:0 9px 9px 0;pointer-events:none}
+  .ln .hd{display:flex;align-items:center;gap:5px;min-width:0}
+  .ln .hd .av{width:32px;height:32px}
+  .ln .hd>div{min-width:0;flex:1}
+  .ln .h1,.ln .h2{display:flex;align-items:center;gap:5px;white-space:nowrap;line-height:1.2}
+  .ln .h1 i{flex:none;font:700 11px/17px var(--sans);color:#fff;background:var(--c);border-radius:5px;padding:0 4px}
+  .ln .h1 b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+  .ln .h1 .dl{padding:2px 4px;font-size:10px;letter-spacing:0;flex:none}
+  .ln .h2{font-size:11px;color:var(--muted);margin-top:2px}
+  .ln .h2 em{font-style:normal;font-weight:800;color:var(--ink)}
+  .ln .h2 u{text-decoration:none;font:700 11px/1 var(--mono);color:var(--ink)}
+  .ln .ds{display:flex;gap:1px;align-items:center;min-width:0}
+  .ln .ds .t.last{outline:3px solid #f0b400;outline-offset:0;z-index:2;margin:0 4px}
+  .ln .more{flex:none;width:32px;height:28px;padding:0;margin-right:2px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface-2);font:800 11px/1 var(--sans);color:var(--muted);position:relative}
+  .ln .more::after{content:"";position:absolute;inset:-6px -4px}
+  .ln .ml{display:flex;gap:5px;--tw:19px;white-space:nowrap}
+  .ln .ml .meld,.ln .ml .fl{display:inline-flex;gap:1px;margin:0;padding:0;--tw:inherit}
+  .ln .call{top:50%;right:10px;margin-top:-17px;font-size:18px;padding:6px 12px;z-index:4}
+  #lrows.t1 .ln.me,body.lr2 .mid,body.lr2 .top,body.lr2 #chatlog{display:none}
+  .lall{position:absolute;inset:0;z-index:5;background:var(--surface);border:2px solid var(--c);border-radius:10px;padding:8px 10px;overflow:auto;cursor:pointer;text-align:left}
+  .lall p{margin:0 0 6px;font-weight:800;font-size:14px;color:var(--c);display:flex;justify-content:space-between}
+  .lall div{display:flex;flex-wrap:wrap;gap:5px 3px;--tw:25px}
+  /* 打牌彈出:角色 + 大牌,約一秒收;唔食撳掣 */
+  #dpop.show{display:flex;position:fixed;z-index:12;pointer-events:none;align-items:center;gap:12px;padding:8px 18px 8px 12px;border-radius:18px;background:var(--surface);border:3px solid var(--c);box-shadow:0 10px 28px rgba(20,30,45,.38);animation:dpop 1.15s ease-out both;--tw:52px}
+  #dpop .av{width:76px;height:76px}
+  #dpop .wd{width:58px;height:58px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:900 28px/1 var(--sans)}
+  #dpop b{display:block;font:900 21px/1.25 var(--sans);white-space:nowrap}
+  #dpop small{display:block;font-weight:800;font-size:13px;color:var(--c);white-space:nowrap}
+  #dpop .t{transform:rotate(6deg)}
+}
+@keyframes dpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}22%,82%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
+@media (prefers-reduced-motion:reduce){#dpop.show{animation:none;transform:translate(-50%,-50%)}}
 /* 直向:頂欄(開房多咗房號牌)唔可以撐闊成個版面,否則右邊啲掣會出界 */
 @media (max-width:640px) and (orientation:portrait){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -1010,6 +1058,7 @@ html[data-xmas] .sheet.setup .btn.pri{background:#c8312b;border-color:#c8312b}
   <section class="opps" id="opps"></section>
   <section class="pond" id="pond"></section>
   <section class="mid" id="mid"></section>
+  <section id="lrows"></section>
   <div class="dock" id="dock"></div>
 </div>
 <div id="overlay"></div>
@@ -3320,6 +3369,73 @@ function drawPond(){
   }).join('');
   els.pond.innerHTML=legend+'<div class="pool">'+tiles+'</div>';
 }
+/* ---------- 手機打橫「一人一行」(樣式見 #lrows) ---------- */
+function lrOn(){return !!(V&&!V.dice&&!V.over&&!U.pondMode&&!V.players.some(function(p,i){return i!==V.me&&p.hand;}));}
+function drawRows(){
+  var el=document.getElementById('lrows');if(!el)return;
+  var on=lrOn();document.body.classList.toggle('lrows',on);
+  if(!on){el.innerHTML='';document.body.classList.remove('lr2');dpopHide();return;}
+  flyKey();
+  var h='',all=(V.pond||[]),k,li=all.length-1;
+  for(k=V.n-1;k>=0;k--){
+    var i=(V.me+k)%V.n,p=V.players[i],ds='',cnt=0;
+    all.forEach(function(e,j){if(e.k||e.s!==i)return;cnt++;ds+=tileEl(e.t,j===li&&V.last?'last':'');});
+    h+='<article class="ln s'+k+(V.cur===i?' on':'')+(k?'':' me')+'" data-seat="'+i+'" data-n="'+cnt+'">'+
+      (k&&V.call&&V.call.i===i?'<span class="call">'+esc(V.call.text)+'</span>':'')+
+      '<div class="hd">'+avHTML(i)+'<div><div class="h1"><i>'+WIND[p.wind]+'</i><b>'+esc(p.name)+'</b>'+(i===V.dealer?'<span class="dl">莊'+(V.lian?'×'+V.lian:'')+'</span>':'')+'</div>'+
+      '<div class="h2">'+(k?'<span>'+relLabel(k,V.n)+'</span><em>'+p.n+'張</em>':p.name==='你'?'':'<span>你</span>')+'<u>'+p.score.toLocaleString()+'</u></div></div></div>'+
+      '<div class="ds">'+ds+'</div><div class="ml">'+(k?meldsHTML(p,false)+flowersHTML(p):'')+'</div></article>';
+  }
+  if(U.lrAll){
+    var q=U.lrAll.split(':'),si=+q[1],sp=V.players[si];
+    if(+q[0]===V.handNo&&sp)h+='<div class="lall s'+((si-V.me+V.n)%V.n)+'" role="button" data-act="lrAll" data-v="'+si+'"><p><span>'+esc(sp.name)+' 打過嘅牌</span><span>✕ 收起</span></p><div>'+all.map(function(e){return e.k||e.s!==si?'':tileEl(e.t);}).join('')+'</div></div>';
+    else U.lrAll='';
+  }
+  el.innerHTML=h;fitRows();dpopShow();
+}
+/* 按行高同剩低嘅闊度計牌大細:平時一樣大,唔夠位先縮嗰行(最細 17px);仲唔夠就收起最早打嗰啲,用「+N」掣睇返晒 */
+function fitRows(){
+  var el=document.getElementById('lrows');if(!el)return;
+  document.body.classList.remove('lr2');el.classList.remove('t1');
+  if(!el.offsetHeight)return;
+  var need=function(){return (el.clientHeight+3)/(V.n-(el.classList.contains('t1')?1:0))<37;};
+  if(need())el.classList.add('t1');   /* 動作掣轉咗兩行:先收自己嗰行,再收頂欄 */
+  if(need())document.body.classList.add('lr2');
+  el.querySelectorAll('.ln').forEach(function(l){
+    var d=l.querySelector('.ds'),ml=l.querySelector('.ml'),n=+l.getAttribute('data-n'),m,w=22;
+    if(!l.offsetHeight)return;
+    d.querySelectorAll('.t[hidden]').forEach(function(t){t.hidden=false;t.style.display='';});
+    var o=d.querySelector('.more');if(o)o.remove();
+    var max=Math.max(17,Math.min(27,Math.floor((l.clientHeight-9)/1.43))),mw=Math.min(19,max-1);
+    for(m=mw;m>=Math.min(15,mw);m-=2){
+      ml.style.setProperty('--tw',m+'px');
+      w=n?(d.clientWidth-14)/n-1:max;
+      if(w>=18)break;
+    }
+    var tw=Math.max(17,Math.min(max,w));d.style.setProperty('--tw',tw+'px');
+    if(n&&w<17){
+      var keep=Math.max(1,Math.floor((d.clientWidth-14-35)/(tw+1))),ts=d.querySelectorAll('.t'),hid=n-keep;
+      for(var i=0;i<hid;i++){ts[i].hidden=true;ts[i].style.display='none';}
+      if(hid>0)d.insertAdjacentHTML('afterbegin','<button class="more" data-act="lrAll" data-v="'+l.getAttribute('data-seat')+'" aria-label="睇晒打過嘅牌">+'+hid+'</button>');
+    }
+  });
+}
+/* 有人打牌:喺牌行中間彈出佢個角色同大牌,約一秒(自己打嘅唔彈;單人局冇角色圖,用風位) */
+var DP_T=0;
+function dpopHide(){var e=document.getElementById('dpop');if(e)e.className='';clearTimeout(DP_T);}
+function dpopShow(){
+  var key=V.last?V.handNo+'|'+U.flyKey:V.handNo+'|';
+  if(U.dpKey===key)return;
+  var first=U.dpKey==null;U.dpKey=key;
+  var el=document.getElementById('lrows'),r=el.getBoundingClientRect();
+  if(first||U.lrAll||!V.last||V.last.seat===V.me||!r.height){dpopHide();return;}
+  var e=document.getElementById('dpop'),i=V.last.seat,k=(i-V.me+V.n)%V.n;
+  if(!e){e=document.createElement('div');e.id='dpop';e.setAttribute('aria-hidden','true');document.body.appendChild(e);}
+  e.innerHTML=(avHTML(i)||'<span class="wd">'+WIND[V.players[i].wind]+'</span>')+'<div><small>'+relLabel(k,V.n)+' · '+esc(V.players[i].name)+'</small><b>打出 '+tname(V.last.t)+'</b></div>'+tileEl(V.last.t);
+  e.style.left=Math.round(r.left+r.width/2)+'px';e.style.top=Math.round(r.top+r.height/2)+'px';
+  e.className='s'+k;void e.offsetWidth;e.className='s'+k+' show';
+  clearTimeout(DP_T);DP_T=setTimeout(dpopHide,1150);
+}
 function curMsg(){
   if(!V)return '';
   if(V.ask){var o=V.ask.opts;return V.ask.kind==='turn'?(o.claimed?'碰/上之後,請打出一張牌':'輪到你,請打出一張牌'):'';}
@@ -3584,7 +3700,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.22 #60';
+var VERSION='2026.12.22 #61';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -4004,7 +4120,7 @@ HOOKS.win=function(r){   /* 單人局喺自己部機行:食糊就報上伺服器
   try{fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'hofAdd',rec:r})}).catch(function(){});}catch(e){}
 };
 function chatAnchor(sd){   /* 闊屏用 #tbl .tchip,窄屏用 #opps .sh:攞到有尺寸嗰個 */
-  var q=['#tbl .tchip[data-seat="'+sd+'"]','#opps [data-seat="'+sd+'"] .sh'],i,el,r;
+  var q=['#tbl .tchip[data-seat="'+sd+'"]','#opps [data-seat="'+sd+'"] .sh','#lrows [data-seat="'+sd+'"] .hd'],i,el,r;
   for(i=0;i<q.length;i++){el=document.querySelector(q[i]);if(el){r=el.getBoundingClientRect();if(r.width||r.height)return el;}}
   return null;
 }
@@ -4092,9 +4208,9 @@ function chatLog(){
   var tb=document.querySelector('#tbl'),op=document.getElementById('opps'),r=null;
   if(tb){r=tb.getBoundingClientRect();if(!r.width&&!r.height)r=null;}
   var ph=!r&&window.matchMedia&&matchMedia('(max-width:640px),(orientation:landscape) and (max-height:540px)').matches;   /* 手機一屏版面:掣放喺牌河左上角 */
-  var pd=document.getElementById('pond'),pr=(ph&&pd&&!pd.hidden)?pd.getBoundingClientRect():null;if(pr&&!pr.width)pr=null;
+  var pd=document.getElementById(document.body.classList.contains('lrows')&&ph&&!matchMedia('(orientation:portrait)').matches?'mid':'pond'),pr=(ph&&pd&&!pd.hidden)?pd.getBoundingClientRect():null;if(pr&&!pr.width)pr=null;
   document.body.classList.toggle('haschat',!!pr);
-  var left=r?r.left+12:pr?pr.left+5:8,top=r?r.top+10+(U.qzTL?108:0):pr?pr.top+4:(op?Math.max(8,op.getBoundingClientRect().bottom+6):60);
+  var left=r?r.left+12:pr?pr.left+(pd.id==='mid'?0:5):8,top=r?r.top+10+(U.qzTL?108:0):pr?(pd.id==='mid'?Math.max(2,pr.top+pr.height/2-14):pr.top+4):(op?Math.max(8,op.getBoundingClientRect().bottom+6):60);
   var on=Date.now()<CH.logUntil,CC=['#2b2e34','#e07a1f','#d6336c','#7a4fd0'],h='',seenL={};e.querySelectorAll('.lgr[data-id]').forEach(function(x){seenL[x.getAttribute('data-id')]=1;});
   e.style.left=Math.round(left)+'px';e.style.top=Math.round(top)+'px';
   h+='<button class="lgb'+(on?' on':'')+'" data-act="chatLog" aria-label="訊息記錄" aria-pressed="'+(on?'true':'false')+'" title="訊息記錄"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4.5A1.5 1.5 0 014.5 3h9A1.5 1.5 0 0115 4.5v6A1.5 1.5 0 0113.5 12H8l-3.5 3v-3h0A1.5 1.5 0 013 10.5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg></button>';
@@ -4385,7 +4501,7 @@ function draw(){
     /* 記低最後一隻出牌/自己摸嘅牌:房間伺服器(舊引擎)嘅結果冇 tile,贏牌時靠呢個推出食糊牌 */
     if(V.last&&V.last.t!=null)U.tkLast=V.last.t;
     var mp=V.players&&V.players[V.me];if(mp&&mp.drawn!=null)U.tkDrawn=mp.drawn;}
-  drawOpps();drawMe();drawPond();drawTable();drawMid();drawDock();drawOverlay();drawFz();sfxWatch();chatDraw();apqDraw();chatLayer();qzLayer();xmasLayer();chatLog();evtShow();
+  drawOpps();drawMe();drawPond();drawTable();drawMid();drawDock();drawRows();drawOverlay();drawFz();sfxWatch();chatDraw();apqDraw();chatLayer();qzLayer();xmasLayer();chatLog();evtShow();
   var pl=els.pond&&els.pond.querySelector('.pool');if(pl&&pl.scrollHeight>pl.clientHeight+2)pl.scrollTop=pl.scrollHeight;   /* 手機:牌河喺入面捲,自動跟住最新打出嗰隻 */
   document.body.classList.toggle('ingame',!!V);
   var qt=document.getElementById('quanTag');if(qt){qt.hidden=!(V&&!V.dice&&V.quan);qt.textContent=V&&V.quan?'第 '+V.quan+' 圈':'';}
@@ -4433,6 +4549,7 @@ function handleAct(act,b){
   else if(act==='copyPond'){
     try{navigator.clipboard.writeText(pondLink()).then(function(){U.copiedPond=true;render();},function(){});}catch(e){}
   }
+  else if(act==='lrAll'){var lk=V?V.handNo+':'+v:'';U.lrAll=U.lrAll===lk?'':lk;draw();}
   else if(act==='togPond'){U.pondHidden=!U.pondHidden;try{localStorage.setItem('mj_pondHide',U.pondHidden?'1':'0');}catch(e){}draw();}
   else if(act==='chat'){U.chatOpen=!U.chatOpen;U.chatEdit=false;if(U.chatOpen){U.chatUnread=0;fetchPhrases();}draw();}
   else if(act==='chatLog'){CH.logUntil=Date.now()<CH.logUntil?0:Date.now()+10000;setTimeout(chatLog,10100);chatLog();}
@@ -4783,6 +4900,7 @@ function boot2(){
   /* 轉屏 / 改窗口:浮動層(聊天記錄掣、氣泡、莊位、角色圖)係用座標擺位,要跟住重新擺,否則會停喺舊位遮住其他掣 */
   function relayout(){
     try{fitSide();}catch(e){}fitSetup();try{xmasLayer();}catch(e){}
+    try{if(lrOn())fitRows();dpopHide();}catch(e){}
     if(V&&!U.pondMode){try{qzLayer();chatLayer();chatLog();evtShow();}catch(e){}}
   }
   /* iOS Safari 轉屏後,尺寸要遲少少先啱,而且成頁可能仲留住捲動位移(畫面同撳掣位置錯開):捲返去頂 */
