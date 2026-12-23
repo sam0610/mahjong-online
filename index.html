@@ -689,6 +689,9 @@ body.pondmode .sheet{color:var(--ink)}
 .hands .wintile{--tw:calc(var(--tw0,26px)*1.3);display:inline-flex;flex-direction:column;align-items:center;gap:3px;margin-left:auto;padding:4px 8px 6px;border-radius:10px;background:rgba(217,67,45,.1)}
 .hands .wintile small{font:900 12px/1 var(--sans);color:var(--hot);letter-spacing:.08em}
 .hands .wintile .t.win{outline:2px solid var(--hot);outline-offset:2px}
+/* 牌牆個「張」字淨係手機版顯示 */
+.mwu{display:none;font-style:normal}
+@media (max-width:640px),(orientation:landscape) and (max-height:540px){.mwu{display:inline}}
 /* ===== 手機一屏版面(直向 ≤640px / 橫向矮屏):成個牌桌唔使捲動;對手變一行、牌河喺中間自己捲、手牌固定喺底 ===== */
 @media (max-width:640px),(orientation:landscape) and (max-height:540px){
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -728,6 +731,10 @@ body.pondmode .sheet{color:var(--ink)}
   .mid .mi{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mid .msg,.mid .lastd{display:none}
   .mid b{font-size:12px}
+  /* 牌牆剩餘張數:大字深色牌仔,剩 15 張或以下轉紅 */
+  .mid .mw{flex:none;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:8px;background:#16403f;color:#fff;font-weight:700;font-size:12px;white-space:nowrap}
+  .mid .mw b{color:#ffe9b0;font-size:20px;line-height:1}
+  .mid .mw.low{background:var(--hot)}.mid .mw.low b{color:#fff}
   /* 底部:名牌+提示+細掣同一行;手牌固定喺底 */
   .dock{position:relative;margin:0 -10px;padding:6px 10px max(8px,env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line-2);box-shadow:none}
   .dock>.actions>.call{top:-46px;right:10px}
@@ -798,7 +805,7 @@ body.pondmode .sheet{color:var(--ink)}
   .rack.me .hand{justify-content:flex-start}
   .rack.me .rm{border-top:0;padding-top:0;margin-top:0;margin-left:auto;flex-wrap:nowrap}
   .rack.me .rm .sep{display:block}
-  .rack.me .meld,.rack.me .fl{--tw:calc(var(--hw)*.72)}
+  .rack.me .meld,.rack.me .fl{--tw:var(--rmw,calc(var(--hw)*.72))}   /* --rmw:唔夠位時由 fitRack() 縮細 */
   /* 動作掣多過一行就轉行,唔好俾 PASS 等掣推出畫面(成頁唔捲得,出咗界就撳唔到);有得食碰時收起名牌同細掣留位 */
   .actions{flex-wrap:wrap}
   .actions:has(.alert)>.mep,.actions:has(.alert)>.btn.sm{display:none}
@@ -3460,7 +3467,22 @@ function drawMid(){
       if(pl&&pl.remote&&Date.now()-a.since>25000)extra+='<button class="btn sm" data-act="takeover" data-seat="'+k+'">由電腦代打 '+esc(pl.name)+'</button>';
     });
   }
-  els.mid.innerHTML='<span class="mi">'+info+'</span><span class="msg">'+msg+'</span>'+lastd+'<span class="mw">牌牆 <b>'+V.live+'</b></span>'+extra;
+  els.mid.innerHTML='<span class="mi">'+info+'</span><span class="msg">'+msg+'</span>'+lastd+'<span class="mw'+(V.live<=15?' low':'')+'">牌牆 <b>'+V.live+'</b><i class="mwu">張</i></span>'+extra;
+}
+/* 手機打橫:自己手牌 + 碰槓 + 花擺成一行,太多就出界 → 先縮碰槓花,再縮手牌,直到成行喺牌架入面 */
+function fitRack(){
+  var k=els.dock&&els.dock.querySelector('.rack.me');if(!k)return;
+  var hd=k.querySelector('.hand'),rm=k.querySelector('.rm');
+  k.style.removeProperty('--rmw');hd.style.removeProperty('--hw');
+  if(!window.matchMedia('(orientation:landscape) and (max-height:540px)').matches||!k.offsetWidth)return;
+  var lim=k.getBoundingClientRect().right-7;
+  var over=function(){var a=rm.lastElementChild||hd.lastElementChild,h=hd.lastElementChild;
+    return !!a&&(a.getBoundingClientRect().right>lim||(rm.children.length&&h&&h.getBoundingClientRect().right>rm.firstElementChild.getBoundingClientRect().left+1));};
+  if(!over())return;
+  var t0=hd.querySelector('.t'),hw=t0?t0.getBoundingClientRect().width:36,min=Math.max(18,Math.round(hw*.52)),w;
+  if(rm.children.length)for(w=Math.floor(hw*.8);w>=min;w--){k.style.setProperty('--rmw',w+'px');if(!over())return;}
+  for(w=Math.floor(hw)-1;w>=22;w--){hd.style.setProperty('--hw',w+'px');if(!over())return;}
+  for(w=min-1;w>=12;w--){k.style.setProperty('--rmw',w+'px');if(!over())return;}
 }
 function KB(k){return COARSE?'':'<kbd>'+k+'</kbd>';}
 function tpHTML(t){
@@ -3700,7 +3722,7 @@ function chImg(ch,key){var th=themeCur();if(th&&th.chars&&th.chars[ch]&&(' '+th.
   var l=XMAS_IMG[ch];return 'img/'+ch+(l&&xmasOn()&&(' '+l+' ').indexOf(' '+key+' ')>=0?'-xmas':'')+'/'+key+'.webp';}
 function avHTML(i){return (U.role==='solo'||!V||!V.chars||!V.chars[i])?'':'<img class="av" alt="" draggable="false" src="'+chImg(V.chars[i],'avatar')+'">';}
 function chipRow(act,vals,cur,fmt){return '<div class="opts">'+vals.map(function(v){return '<button class="chip'+(v===cur?' on':'')+'" data-act="'+act+'" data-v="'+v+'">'+fmt(v)+'</button>';}).join('')+'</div>';}
-var VERSION='2026.12.22 #61';
+var VERSION='2026.12.23 #62';
 function savedHTML(){return '';}   /* 讀取存檔功能已移除 */
 /* 「我嘅牌局」:用返玩嗰陣用嘅名,搵伺服器存住嘅牌局(私人遊戲,唔使密碼) */
 var MYG={name:'',list:[],busy:0,tm:0};
@@ -4501,7 +4523,7 @@ function draw(){
     /* 記低最後一隻出牌/自己摸嘅牌:房間伺服器(舊引擎)嘅結果冇 tile,贏牌時靠呢個推出食糊牌 */
     if(V.last&&V.last.t!=null)U.tkLast=V.last.t;
     var mp=V.players&&V.players[V.me];if(mp&&mp.drawn!=null)U.tkDrawn=mp.drawn;}
-  drawOpps();drawMe();drawPond();drawTable();drawMid();drawDock();drawRows();drawOverlay();drawFz();sfxWatch();chatDraw();apqDraw();chatLayer();qzLayer();xmasLayer();chatLog();evtShow();
+  drawOpps();drawMe();drawPond();drawTable();drawMid();drawDock();fitRack();drawRows();drawOverlay();drawFz();sfxWatch();chatDraw();apqDraw();chatLayer();qzLayer();xmasLayer();chatLog();evtShow();
   var pl=els.pond&&els.pond.querySelector('.pool');if(pl&&pl.scrollHeight>pl.clientHeight+2)pl.scrollTop=pl.scrollHeight;   /* 手機:牌河喺入面捲,自動跟住最新打出嗰隻 */
   document.body.classList.toggle('ingame',!!V);
   var qt=document.getElementById('quanTag');if(qt){qt.hidden=!(V&&!V.dice&&V.quan);qt.textContent=V&&V.quan?'第 '+V.quan+' 圈':'';}
@@ -4900,7 +4922,7 @@ function boot2(){
   /* 轉屏 / 改窗口:浮動層(聊天記錄掣、氣泡、莊位、角色圖)係用座標擺位,要跟住重新擺,否則會停喺舊位遮住其他掣 */
   function relayout(){
     try{fitSide();}catch(e){}fitSetup();try{xmasLayer();}catch(e){}
-    try{if(lrOn())fitRows();dpopHide();}catch(e){}
+    try{fitRack();if(lrOn())fitRows();dpopHide();}catch(e){}
     if(V&&!U.pondMode){try{qzLayer();chatLayer();chatLog();evtShow();}catch(e){}}
   }
   /* iOS Safari 轉屏後,尺寸要遲少少先啱,而且成頁可能仲留住捲動位移(畫面同撳掣位置錯開):捲返去頂 */
