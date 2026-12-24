@@ -38,8 +38,9 @@
 ## 節日主題包(2026.12 起,通用做法)
 - 新節日唔使再改遊戲程式:用 `tools/theme.html`(GitHub Pages 上面,網址 `…/tools/theme.html`)。Sam 貼 Gemini 出嘅圖,撳 Submit,頁面經 GitHub API(Sam 自己嘅 fine-grained token,存喺佢部機 `localStorage`)一次 commit 上 `main`。
 - 主題包位置:`img/themes/<id>/table.webp`(闊屏牌枱底圖,16:10,1600×1000)+ `img/themes/<id>/<角色>/<key>.webp`;`img/themes/index.json` 列出所有主題(`id`、`name`、`v`、`table`、`chars`)。遊戲啟動時讀 `index.json`(`loadThemes`),冇圖就用返原圖。
-- **枱布拼接(`layout`,可選)**:`index.json` 主題有 `layout` 就由 `thmCompose()` 用 canvas 拼枱布:底紋平鋪(`tile`)+ 四角裝飾貼角(`tl/tr/bl/br`)+ 中間擺設跟風圈(`mid/midc/midr`),全部等比縮放,任何窗口都唔變形。座標係原圖像素,`w/h` 要同圖一致,唔一致或者冇 `layout` 就成張拉闊(`100% 100%`)。而家只有 `xmaspack` 有;工具頁換枱布圖會刪走 `layout`,改用自動拼接。
-- **自動拼接(`auto:1`,新主題預設)**:Sam 唔想自己執位,由 Gemini 出成張佈置好嘅圖。`theme-auto.js`(遊戲同 `tools/theme.html` 共用一份)`ThmAuto.build(圖)` 認出底紋、裝飾同花邊,`ThmAuto.draw(…)` 按窗口重拼,裝飾等比縮放;認唔到乾淨底紋就回 `null`,用返成張拉闊。唔好用 `ctx.filter`(舊 iPad Safari 冇)。遊戲用到先載入,用 `VERSION` 做快取鍵,所以改 `theme-auto.js` 都要加版本號。優先次序:`layout` > `auto` > 拉闊。工具頁第 3 步有四種窗口預覽同開關。`xmaspack` 保留 `layout`(Sam 話聖誕唔郁)。
+- **枱布拼接(`layout`,可選)**:`index.json` 主題有 `layout` 就由 `thmCompose()` 用 canvas 拼枱布:底紋平鋪(`tile`)+ 四角裝飾貼角(`tl/tr/bl/br`)+ 中間擺設跟風圈(`mid/midc/midr`),全部等比縮放,任何窗口都唔變形。座標係原圖像素,`w/h` 要同圖一致,唔一致或者冇 `layout` 就成張拉闊(`100% 100%`)。而家冇主題用緊;工具頁換枱布圖會刪走 `layout`,改用自動拼接。
+- **自動拼接(`auto:1`,新主題預設)**:Sam 唔想自己執位,由 Gemini 出成張佈置好嘅圖。`theme-auto.js`(遊戲同 `tools/theme.html` 共用一份)`ThmAuto.build(圖)` 認出底紋、裝飾同花邊,`ThmAuto.draw(…)` 按窗口重拼,裝飾等比縮放;認唔到乾淨底紋就回 `null`,用返成張拉闊。唔好用 `ctx.filter`(舊 iPad Safari 冇)。遊戲用到先載入,用 `VERSION` 做快取鍵,所以改 `theme-auto.js` 都要加版本號。優先次序:`layout` > `auto` > 拉闊。工具頁第 3 步有四種窗口預覽同開關。`xmaspack` 喺 2026.12.24 由 Sam 換咗新枱布,已改用 `auto`。
+- **虛線框**:Gemini 會照抄版面範本圖嘅虛線,所以工具頁已經冇咗範本圖下載,提示詞亦寫明唔准畫框。`theme-auto.js` 嘅 `unline()` 會喺拼接前搵出幼長直線(兩邊都係枱布底色先算)補返底色。
 - 遊戲設定 → 「節日主題」逐個切換:無 → 聖誕(舊版,照舊) → 主題包。主題包同聖誕二揀一。手機版冇牌枱,所以只有闊屏牌枱底圖。
 - 工具頁負責去白底、加白邊、縮細、轉 WebP、拼貼圖切割同 Gemini 提示詞。改咗角色 key(`SL`)要同遊戲 `chImg` 用嘅 key 一致。
 

@@ -2,6 +2,27 @@
    ThmAuto.build(圖):認出底紋、裝飾、花邊,將裝飾分去四角 / 風圈;認唔到就回 null(用返成張拉闊)。
    ThmAuto.draw(canvas,build 結果,闊,高,dpr,[風圈中心x,y,闊]):按窗口重新拼,裝飾全部等比縮放。 */
 (function(){
+/* Gemini 有時會照抄版面範本嘅虛線框:搵出幼、長、直、兩邊都係枱布底色嘅橫/直線,用兩邊顏色補返。花邊入面嘅線兩邊唔係底色,唔會郁 */
+function unline(im){
+  const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;c.naturalWidth=W;c.naturalHeight=H;
+  const g=c.getContext('2d');g.drawImage(im,0,0);const I=g.getImageData(0,0,W,H),d=I.data,u=W/1600,D=Math.max(3,Math.round(4*u)),A=[[],[],[]];
+  for(let y=H*.2|0;y<H*.8;y+=5)for(let x=W*.2|0;x<W*.8;x+=5)for(let k=0;k<3;k++)A[k].push(d[(y*W+x)*4+k]);
+  const bg=A.map(a=>a.sort((p,q)=>p-q)[a.length>>1]),lu=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11,
+    near=i=>{const a=d[i]-bg[0],b=d[i+1]-bg[1],e=d[i+2]-bg[2],l=(a+b+e)/3;return Math.hypot(a-l,b-l,e-l)*1.6+Math.abs(l)*.75<50};
+  const scan=(hz,mn)=>{const L=hz?W:H,M=hz?H:W,at=(p,q)=>(hz?q*W+p:p*W+q)*4,out=[],gap=14*u,min=mn*u;
+    for(let q=D;q<M-D;q++){let a=-1,z=0,n=0;const end=()=>{if(a>=0&&z-a>=min&&n>=(z-a)*.4)out.push([a,z,q]);a=-1;n=0};
+      for(let p=0;p<L;p++){const o=at(p,q),v=lu(o),i=at(p,q-D),j=at(p,q+D),s=v-lu(i),t=v-lu(j);
+        if(s*t>0&&Math.min(Math.abs(s),Math.abs(t))>16&&near(i)&&near(j)){if(a<0)a=p;z=p;n++}else if(a>=0&&p-z>gap)end()}end()}return out};
+  let hs=scan(true,110),vs=scan(false,110);if(!hs.length&&!vs.length)return im;
+  hs=scan(true,45);vs=scan(false,45);   /* 有長線先當係抄咗框,再搵埋短邊 */
+  const S=new Uint8ClampedArray(d),e=D,fix=(hz,l)=>{const[a,z,q]=l;for(let p=Math.max(0,a-3);p<=Math.min((hz?W:H)-1,z+3);p++)for(let v=-2;v<=2;v++){const Q=q+v;if(Q<0||Q>=(hz?H:W))continue;const A=(hz?Math.max(0,q-e-1)*W+p:p*W+Math.max(0,q-e-1))*4,B=(hz?Math.min(H-1,q+e+1)*W+p:p*W+Math.min(W-1,q+e+1))*4,o=(hz?Q*W+p:p*W+Q)*4;if(!near(A)||!near(B))continue;const f=(v+e+1)/(2*e+2);for(let k=0;k<3;k++)S[o+k]=d[A+k]*(1-f)+d[B+k]*f}};
+  hs.forEach(l=>fix(true,l));vs.forEach(l=>fix(false,l));
+  // 圓角:橫線同直線嘅端點好近,就用四隻角嘅顏色補返嗰細格
+  const R=34*u;for(const h of hs)for(const v of vs)for(const x of[h[0],h[1]])for(const y of[v[0],v[1]]){if(Math.abs(x-v[2])>R||Math.abs(y-h[2])>R)continue;
+    const x0=Math.max(0,Math.min(x,v[2])-4),x1=Math.min(W-1,Math.max(x,v[2])+4),y0=Math.max(0,Math.min(y,h[2])-4),y1=Math.min(H-1,Math.max(y,h[2])+4),q=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(p=>(p[1]*W+p[0])*4),ok=q.filter(near);if(!ok.length)continue;const qq=q.map(i=>near(i)?i:ok[0]);
+    for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){const fx=(X-x0)/(x1-x0||1),fy=(Y-y0)/(y1-y0||1),o=(Y*W+X)*4;for(let k=0;k<3;k++)S[o+k]=(d[qq[0]+k]*(1-fx)+d[qq[1]+k]*fx)*(1-fy)+(d[qq[2]+k]*(1-fx)+d[qq[3]+k]*fx)*fy}}
+  I.data.set(S);g.putImageData(I,0,0);c.lines=hs.map(l=>[l[0],l[2],l[1],l[2]]).concat(vs.map(l=>[l[2],l[0],l[2],l[1]]));return c;
+}
 function autoAnalyse(im){
   const W=im.naturalWidth,H=im.naturalHeight,k=400/W,w=400,h=Math.round(H*k);
   const cv=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c};
@@ -28,7 +49,8 @@ function autoAnalyse(im){
   const cut=(r)=>{const L=r.length;let best=1e9,b=L/2;for(let i=L*.36|0;i<L*.64;i++){let s=0;for(let j=-6;j<=6;j++)s+=r[i+j];s+=Math.abs(i-L/2)*.15;if(s<best){best=s;b=i}}return b/L};
   const cuts={t:cut(cost('x',0)),b:cut(cost('x',1)),l:cut(cost('y',0)),r:cut(cost('y',1))};
   // 最大乾淨長方形做底紋
-  const md=dil(m,4),hh=new Int32Array(w);let R=[0,0,0,0],bestA=0;for(let y=0;y<h;y++){for(let x=0;x<w;x++)hh[x]=md[y*w+x]?0:hh[x]+1;for(let x=0;x<w;x++){let mn=1e9;for(let u=x;u<w&&hh[u];u++){mn=Math.min(mn,hh[u]);const a=Math.min(mn,(u-x+1))*(u-x+1)*mn;const ar=mn*(u-x+1)*Math.min(1,mn/30);if(ar>bestA){bestA=ar;R=[x,y-mn+1,u-x+1,mn]}}}}
+  const m0=m.slice();(im.lines||[]).forEach(l=>{for(let y=l[1]*k|0;y<=l[3]*k&&y<h;y++)for(let x=l[0]*k|0;x<=l[2]*k&&x<w;x++)m0[y*w+x]=1});   /* 框內外底紋可以唔同,唔好跨過條線取樣 */
+  const md=dil(m0,4),hh=new Int32Array(w);let R=[0,0,0,0],bestA=0;for(let y=0;y<h;y++){for(let x=0;x<w;x++)hh[x]=md[y*w+x]?0:hh[x]+1;for(let x=0;x<w;x++){let mn=1e9;for(let u=x;u<w&&hh[u];u++){mn=Math.min(mn,hh[u]);const a=Math.min(mn,(u-x+1))*(u-x+1)*mn;const ar=mn*(u-x+1)*Math.min(1,mn/30);if(ar>bestA){bestA=ar;R=[x,y-mn+1,u-x+1,mn]}}}}
   const depth=(side)=>{const v=[];const hor=side==='t'||side==='b',L=hor?w:h,D=hor?h:w;for(let p=L*.36|0;p<L*.64;p++){let q=0;while(q<D*.2&&m[hor?((side==='t'?q:h-1-q)*w+p):(p*w+(side==='l'?q:w-1-q))])q++;v.push(q)}v.sort((a,b)=>a-b);return (v[0]+1)/k};
   return{dep:{t:depth('t'),b:depth('b'),l:depth('l'),r:depth('r')},low,W,H,w,h,k,m,lab,comps,cuts,R,bg,T,cv,blur,cover:m.reduce((a,v)=>a+v,0)/N}
 }
@@ -74,8 +96,8 @@ function autoDraw(cvs,B,Wd,Hd,dp,plate){
   if(P.mid){const b=P.mid.b,ms=Math.max(Math.min(Wd/W,Hd*.62/(b[3]-b[1])),plate[2]*1.3/(b[2]-b[0])*0.75);c.save();c.translate(plate[0],plate[1]);c.scale(ms,ms);c.drawImage(P.mid.c,P.mid.ox-(b[0]+b[2])/2,P.mid.oy-(b[1]+b[3])/2);c.restore()}
 }
 window.ThmAuto={
-  build:function(im){try{const A=autoAnalyse(im);if(A.cover>.62||A.R[2]<40||A.R[3]<30)return null;   /* 認唔到乾淨底紋 */
+  build:function(im){try{im=unline(im);const A=autoAnalyse(im);if(A.cover>.62||A.R[2]<40||A.R[3]<30)return null;   /* 認唔到乾淨底紋 */
     const B=autoBuild(im,A);B.n=A.comps.filter(c=>c.a!=='x').length;return B;}catch(e){return null;}},
-  draw:autoDraw
+  draw:autoDraw,unline:unline
 };
 })();
