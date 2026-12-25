@@ -60,3 +60,8 @@
 - 要輸入開新局密碼(`GAME_PW`),存每部機 `localStorage` 嘅 `mjt_cfpw`。每日點數由 `Names` Durable Object 計(key `art`),封頂 `DAY_MAX`=9900(免費額 10,000,UTC 0 點重設);失敗會退點。**唔好拎走封頂**,否則付費計劃會收錢。
 - 角色圖用原版頭像 + 開場做參考圖(細過 512×512)。**中文大字唔畀 AI 寫**,由 `stickerText()` 用 Noto Sans TC 畫。
 - 測試:`server/test/art.test.mjs`。
+
+## 工具頁草稿:儲存但未發佈(2026.12 起)
+- 圖同設定改完約 0.7 秒自動存入瀏覽器 IndexedDB(`mjt_drafts`),「💾 儲存草稿」即刻存;**只喺嗰部機**,唔會上 repo,遊戲睇唔到。Submit 成功先刪草稿,失敗會保留。
+- 每個主題一份(`dKey()`):已上線用代號、自訂角色用 `@chars`、新主題用 `@new`;新主題撳「儲存草稿」會變 `@d:xxx`,可以幾份並存,喺下拉選單揀。文字 / 動作照舊喺 `localStorage` 嘅 `mjt_plan_<key>`。
+- 轉主題前 `dFlush()`,讀緊草稿時 `D.ready=false` 唔准寫,免得空白狀態蓋咗草稿。加新狀態(`S.xxx`)要發佈嘅話,記得加入 `dSnap()` 同 `dLoad()`。

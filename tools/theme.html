@@ -30,7 +30,8 @@ header h1{font-size:17px;margin:0}select,input,textarea{font:inherit;border:1px 
 .rr{margin-left:8px;padding:2px 8px}.act{border:1px solid var(--line2);border-radius:8px;padding:6px;margin-top:6px}.act textarea{width:100%;font-size:12px;margin-top:4px}.act .h{display:flex;gap:6px;align-items:center;font-size:12px}.act .h i{flex:1}.act .h .btn{float:none}.act .d{color:#b3261e;font-size:12px}
 .aug{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start}.aug b{font-size:12px}.aug .f{position:relative;overflow:hidden;border-radius:10px}.aug canvas{display:block;width:100%}.aug i{position:absolute;border-radius:4px;background:#fff}.aug i.w{background:#2f7d4f;border-radius:2px}.aug i.p{background:#eef2f5}
 </style><script src="../theme-auto.js"></script></head><body>
-<header><h1>🎨 節日主題工具</h1><select id="th"></select><span class="pill bad" id="conn">未連線</span><i style="flex:1"></i><button class="btn sm" id="bTok">🔑 Token</button><button class="btn sm" id="bGk">✨ Gemini Key</button><button class="btn sm" id="bCf">☁ Cloudflare</button><button class="btn sm del" id="bDel" hidden>刪除主題</button><button class="btn pri" id="bSub">Submit ›</button></header>
+<header><h1>🎨 節日主題工具</h1><select id="th"></select><span class="pill bad" id="conn">未連線</span><i style="flex:1"></i><button class="btn sm" id="bTok">🔑 Token</button><button class="btn sm" id="bGk">✨ Gemini Key</button><button class="btn sm" id="bCf">☁ Cloudflare</button><button class="btn sm" id="bSave">💾 儲存草稿</button><button class="btn sm del" id="bDel" hidden>刪除主題</button><button class="btn pri" id="bSub">Submit ›</button></header>
+<div id="dban" hidden style="display:flex;gap:10px;align-items:center;margin:10px 20px 0;padding:8px 12px;border-radius:10px;background:#fff6dc;border:1px solid #ecd58f;font-size:13px;color:#5b4508"><span id="dtx" style="flex:1"></span><button class="btn sm del" id="dX" style="flex:none">捨棄草稿</button></div>
 <div class="wrap"><div>
 <div class="card" id="c1"><h2><i>1</i>主題設定</h2><div class="note">打節日名 → 撳「一鍵生成」。Gemini 會填好下面所有設定、配色同全部角色嘅動作;每樣都可以自己改,或者撳 🎲 淨係重諗嗰樣。</div>
 <div class="row"><div style="flex:1;min-width:120px"><label>節日名</label><input id="nm" style="width:100%" placeholder="例如:新年"></div><div style="width:120px"><label>代號(英文)</label><input id="id" style="width:100%" placeholder="cny"></div></div>
@@ -103,20 +104,20 @@ function connect(){
 function b64u(buf){var b=new Uint8Array(buf),s='',i;for(i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);}
 function utf8b64(t){return b64u(new TextEncoder().encode(t));}
 function readJSON(path){return gh('/repos/'+REPO+'/contents/'+path+'?ref='+BR).then(function(r){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\n/g,'')),function(c){return c.charCodeAt(0)})));}).catch(function(e){if(/Not Found|404/.test(e.message))return null;throw e;});}
-function loadIndex(){var pc=null;   /* 讀已公開嘅 index.json(唔使 token) */
+function loadIndex(){var pc=null,dl=dList();   /* 讀已公開嘅 index.json(唔使 token) */
   pc=fetch('../img/characters/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(j){S.cust=Array.isArray(j)?j:[];S.custOld=JSON.parse(JSON.stringify(S.cust));});
-  return fetch('../img/themes/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(j){S.themes=Array.isArray(j)?j:[];return pc;});
+  return fetch('../img/themes/index.json?'+Date.now()).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(j){S.themes=Array.isArray(j)?j:[];return pc;}).then(function(){return dl;});
 }
 /* ---------- 主題列表 ---------- */
-function fillThemes(sel){var h='<option value="">+ 新增主題…</option><option value="@chars">👤 自訂角色(基本款)</option>'+S.themes.map(function(t){return'<option value="'+esc(t.id)+'">'+esc(t.name)+' ('+esc(t.id)+')</option>'}).join('');$('th').innerHTML=h;$('th').value=sel||'';}
-function pickTheme(id){S.prev={};REFC={};if($('cfTu'))drawBtns();
+function fillThemes(sel){var h='<option value="">+ 新增主題…</option><option value="@chars">👤 自訂角色(基本款)'+(D.list[CHARS]?' 📝':'')+'</option>'+Object.keys(D.list).filter(function(k){return k.indexOf('@d:')===0}).map(function(k){return'<option value="'+esc(k)+'">📝 '+esc(D.list[k].name||'未命名')+'(未發佈)</option>'}).join('')+S.themes.map(function(t){return'<option value="'+esc(t.id)+'">'+esc(t.name)+' ('+esc(t.id)+')'+(D.list[t.id]?' 📝 有草稿':'')+'</option>'}).join('');$('th').innerHTML=h;$('th').value=sel||'';}
+function pickTheme(id){dFlush();D.ready=false;D.old=false;S.dk=String(id).indexOf('@d:')===0?id:'@new';if(S.dk!=='@new')id='';S.removeTable=false;S.cust=JSON.parse(JSON.stringify(S.custOld||[]));S.prev={};REFC={};if($('cfTu'))drawBtns();
   if(id===CHARS){S.files={};S.cur=CHARS;S.delCh=[];S.removeTable=false;S.removeBack=false;S.pal=null;S.info={};S.existing={table:false,chars:{},v:Date.now()};S.ready=false;S.cust.forEach(function(c){S.existing.chars[c.id]=c.keys||'';});
-    $('nm').value='自訂角色';$('id').value=CHARS;$('el').value='';$('co').value='';$('bDel').hidden=true;S.dirtyInfo=false;setMode();loadPlan();if(S.ptab==='board'||S.ptab==='idea')S.ptab='new';drawAll();return;}
+    $('nm').value='自訂角色';$('id').value=CHARS;$('el').value='';$('co').value='';$('bDel').hidden=true;S.dirtyInfo=false;setMode();loadPlan();if(S.ptab==='board'||S.ptab==='idea')S.ptab='new';drawAll();dLoad();return;}
   S.files={};S.cur=id||null;var t=S.themes.filter(function(x){return x.id===id})[0];
   S.removeBack=false;S.backc=null;S.existing=t?{back:!!t.back,backc:t.backc||'',table:!!t.table,chars:JSON.parse(JSON.stringify(t.chars||{})),v:t.v}:{table:false,chars:{}};
   $('nm').value=t?t.name:'';$('id').value=t?t.id:'';$('id').disabled=!!t;$('el').value=t&&t.elements||'';$('co').value=t&&t.colors||'';
   S.delCh=[];setMode();if(S.ptab==='new')S.ptab='board';
-  $('bDel').hidden=!t;S.auto=!!(t&&t.auto&&!t.layout);S.layout=t&&t.layout||null;S.autoDirty=false;S.info={};S.pal=t&&t.pal?JSON.parse(JSON.stringify(t.pal)):null;S.dirtyInfo=false;loadPlan();drawAll();
+  $('bDel').hidden=!t;S.auto=!!(t&&t.auto&&!t.layout);S.layout=t&&t.layout||null;S.autoDirty=false;S.info={};S.pal=t&&t.pal?JSON.parse(JSON.stringify(t.pal)):null;S.dirtyInfo=false;loadPlan();drawAll();dLoad();
 }
 function setMode(){var m=S.cur===CHARS;['c1','c3','c3b','c3c'].forEach(function(i){$(i).hidden=m});$('cbar').hidden=!m;setCH();
   [].forEach.call($('ptabs').children,function(x){x.hidden=m&&(x.dataset.p==='board'||x.dataset.p==='idea');x.classList.toggle('on',x.dataset.p===S.ptab)});}
@@ -208,7 +209,7 @@ function whiteOf(c){var w=document.createElement('canvas');w.width=c.width;w.hei
 /* ---------- 牌枱圖 ---------- */
 function tableFile(f){return loadImg(f).then(function(img){var sr=img.width/img.height,tr=Math.max(1.45,Math.min(2,sr)),W=1600,H=Math.round(W/tr),sw,sh,sx,sy;if(sr>tr){sh=img.height;sw=sh*tr;sx=(img.width-sw)/2;sy=0;}else{sw=img.width;sh=sw/tr;sx=0;sy=(img.height-sh)/2;}
   var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,sx,sy,sw,sh,0,0,W,H);return toBlob(c,.82);}).then(function(b){setFile('table.webp',b);S.auto=true;S.layout=null;S.removeTable=false;drawAll();var hk='';try{hk=localStorage.getItem('mjt_gkey')||'';}catch(e){}if(S.palAuto&&hk)$('bPal').click();});}
-function setFile(path,b){if(path.charAt(0)==='/'||path.indexOf('//')>=0){alert('未揀角色:請先撳「＋ 新增角色」開一個角色,再放圖。');return;}if(S.files[path])URL.revokeObjectURL(S.files[path].url);S.files[path]={blob:b,url:URL.createObjectURL(b)};}
+function setFile(path,b){if(path.charAt(0)==='/'||path.indexOf('//')>=0){alert('未揀角色:請先撳「＋ 新增角色」開一個角色,再放圖。');return;}if(S.files[path])URL.revokeObjectURL(S.files[path].url);S.files[path]={blob:b,url:URL.createObjectURL(b)};dTouch();}
 var dropT=null;
 $('tbl').onclick=function(){dropT='table';$('fl').click();};
 ['dragover','dragenter'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();});});
@@ -403,7 +404,7 @@ function goChars(){
   .then(function(){return gh('/repos/'+REPO+'/git/trees',{method:'POST',body:{base_tree:base.tree,tree:entries}});})
   .then(function(t){return gh('/repos/'+REPO+'/git/commits',{method:'POST',body:{message:'自訂角色:'+idx.length+' 個角色,'+paths.length+' 個檔案(主題工具)',tree:t.sha,parents:[base.commit]}});})
   .then(function(c){return gh('/repos/'+REPO+'/git/refs/heads/'+BR,{method:'PATCH',body:{sha:c.sha}}).then(function(){log('✅ 完成!commit '+c.sha.slice(0,7)+'。約 1–2 分鐘後主遊戲生效(角色選單)。');});})
-  .then(function(){S.files={};S.dirtyInfo=false;$('ok').checked=false;return loadIndex();}).then(function(){S.cust=idx;fillThemes(CHARS);pickTheme(CHARS);})
+  .then(function(){S.files={};S.dirtyInfo=false;$('ok').checked=false;D.ready=false;return dDel(CHARS).then(loadIndex);}).then(function(){S.cust=idx;S.custOld=JSON.parse(JSON.stringify(idx));fillThemes(CHARS);pickTheme(CHARS);})
   .catch(function(e){log('❌ 失敗:'+e.message);$('bGo').disabled=false;});
 }
 $('bGo').onclick=function(){
@@ -411,7 +412,7 @@ $('bGo').onclick=function(){
   var id=$('id').value.trim().toLowerCase();if(!/^[a-z0-9_-]{2,20}$/.test(id)){alert('代號只可以係英文小寫、數字、- 或 _(2–20 字)');return;}
   if(!S.token){alert('請先用「Token」連線');return;}
   $('bGo').disabled=true;$('log').textContent='';log('開始…');
-  var base,paths=Object.keys(S.files),entries=[];
+  var base,pub,paths=Object.keys(S.files),entries=[];
   gh('/repos/'+REPO+'/git/ref/heads/'+BR).then(function(r){base=r.object.sha;return gh('/repos/'+REPO+'/git/commits/'+base);}).then(function(cm){base={commit:base,tree:cm.tree.sha};log('讀到 '+BR+' 最新版本');return readJSON('img/themes/index.json');})
   .then(function(idx){idx=Array.isArray(idx)?idx:[];var e=idx.filter(function(t){return t.id===id})[0]||{id:id,chars:{}};
     e.name=$('nm').value.trim();e.elements=$('el').value.trim();e.colors=$('co').value.trim();e.v=Date.now();e.chars=e.chars||{};
@@ -420,7 +421,7 @@ $('bGo').onclick=function(){
     if(S.removeTable){e.table=false;delete e.layout;delete e.auto;}
     if(S.removeBack){delete e.back;delete e.backc;}
     if(S.pal)e.pal=S.pal;else delete e.pal;
-    idx=idx.filter(function(t){return t.id!==id}).concat([e]);
+    idx=idx.filter(function(t){return t.id!==id}).concat([e]);pub=idx;
     var jobs=paths.map(function(p){return S.files[p].blob.arrayBuffer().then(function(buf){return gh('/repos/'+REPO+'/git/blobs',{method:'POST',body:{content:b64u(buf),encoding:'base64'}}).then(function(b){log('上傳 '+p);entries.push({path:'img/themes/'+id+'/'+p,mode:'100644',type:'blob',sha:b.sha});});});});
     if(S.removeBack)entries.push({path:'img/themes/'+id+'/back.webp',mode:'100644',type:'blob',sha:null});
     if(S.removeTable)entries.push({path:'img/themes/'+id+'/table.webp',mode:'100644',type:'blob',sha:null});
@@ -428,7 +429,7 @@ $('bGo').onclick=function(){
   .then(function(){return gh('/repos/'+REPO+'/git/trees',{method:'POST',body:{base_tree:base.tree,tree:entries}});})
   .then(function(t){return gh('/repos/'+REPO+'/git/commits',{method:'POST',body:{message:'節日主題「'+$('nm').value.trim()+'」:'+paths.length+' 個檔案(主題工具)',tree:t.sha,parents:[base.commit]}});})
   .then(function(c){return gh('/repos/'+REPO+'/git/refs/heads/'+BR,{method:'PATCH',body:{sha:c.sha}}).then(function(){log('✅ 完成!commit '+c.sha.slice(0,7)+'。約 1–2 分鐘後主遊戲生效(設定 → 節日主題)。');});})
-  .then(function(){S.files={};S.removeTable=false;S.removeBack=false;S.dirtyInfo=false;$('ok').checked=false;return loadIndex();}).then(function(){if(!S.cur)movePlan(id);fillThemes(id);pickTheme(id);})
+  .then(function(){S.files={};S.removeTable=false;S.removeBack=false;S.dirtyInfo=false;$('ok').checked=false;D.ready=false;if(!S.cur)movePlan(id);return dDel(dKey()).then(loadIndex);}).then(function(){if(pub)S.themes=pub;fillThemes(id);pickTheme(id);})
   .catch(function(e){log('❌ 失敗:'+e.message);$('bGo').disabled=false;});
 };
 $('bDel').onclick=function(){var id=S.cur;if(!id)return;if(prompt('確認刪除主題「'+id+'」?刪除後會喺主遊戲消失。請輸入主題代號確認:')!==id)return;
@@ -436,7 +437,7 @@ $('bDel').onclick=function(){var id=S.cur;if(!id)return;if(prompt('確認刪除�
   gh('/repos/'+REPO+'/git/ref/heads/'+BR).then(function(r){base={commit:r.object.sha};return gh('/repos/'+REPO+'/git/commits/'+base.commit);}).then(function(cm){base.tree=cm.tree.sha;return gh('/repos/'+REPO+'/git/trees/'+base.tree+'?recursive=1');})
   .then(function(t){var ents=t.tree.filter(function(x){return x.type==='blob'&&x.path.indexOf('img/themes/'+id+'/')===0}).map(function(x){return{path:x.path,mode:'100644',type:'blob',sha:null}});return readJSON('img/themes/index.json').then(function(idx){idx=(Array.isArray(idx)?idx:[]).filter(function(x){return x.id!==id});return gh('/repos/'+REPO+'/git/blobs',{method:'POST',body:{content:utf8b64(JSON.stringify(idx,null,1)),encoding:'base64'}});}).then(function(b){ents.push({path:'img/themes/index.json',mode:'100644',type:'blob',sha:b.sha});return gh('/repos/'+REPO+'/git/trees',{method:'POST',body:{base_tree:base.tree,tree:ents}});});})
   .then(function(t){return gh('/repos/'+REPO+'/git/commits',{method:'POST',body:{message:'刪除節日主題「'+id+'」(主題工具)',tree:t.sha,parents:[base.commit]}});}).then(function(c){return gh('/repos/'+REPO+'/git/refs/heads/'+BR,{method:'PATCH',body:{sha:c.sha}});})
-  .then(function(){log('✅ 已刪除');return loadIndex();}).then(function(){fillThemes('');pickTheme('');}).catch(function(e){log('❌ 失敗:'+e.message);});};
+  .then(function(){log('✅ 已刪除');D.ready=false;return dDel(id).then(loadIndex);}).then(function(){fillThemes('');pickTheme('');}).catch(function(e){log('❌ 失敗:'+e.message);});};
 /* ---------- 一鍵生成設定:打節日名 → Gemini 諗 元素/顏色/四角佈置/牌背/配色 + 每個角色 20 個動作;每樣都可以再改或者 🎲 重諗 ----------
    草稿按主題存喺 localStorage(mjt_plan_<代號>,新主題用 @new),動作係「每個主題 × 每個角色」各自一套 */
 var PERS={peach:'粉紅色圓碌碌嘅波波,頭頂有棵芽;軟腍腍、貪食、好易扁嘴,開心就成個彈起',salt:'藍蓋玻璃鹽樽;戲精、毒舌,激動嗰陣會撒鹽,身體硬所以跌親會哐一聲',chick:'黃色小雞;熱血衝動、火爆,做咩都用盡全力,成日炸毛',cai:'一頭菜葉嘅型仔,着住衛衣;扮冷靜扮有型,其實好肉緊,型到一半就甩轆',mah:'一隻有手有腳嘅白板麻雀牌,頭頂有粒骰仔;老實、論盡、認真過頭,似公仔機咁硬掘掘'};
@@ -451,13 +452,13 @@ var MOOD={opening:'g',zimo:'g',hu:'g',peng:'g',kong:'g',shang:'g',fang:'b',draw:
 var BUSY=false;
 function pick(a){return a[Math.random()*a.length|0];}
 function lsG(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
-function planKey(){return'mjt_plan_'+(S.cur||'@new');}
-function savePlan(){if(S.cur===CHARS||!S.ready)return;var d={nm:$('nm').value,id:$('id').value,el:$('el').value,co:$('co').value,deco:$('de').value,bk:$('bk').value,props:S.props,cs:S.cs,felt:S.felt,pal:S.pal,palAuto:S.palAuto,acts:ACTS,rec:S.rec,lock:S.lock};try{localStorage.setItem(planKey(),JSON.stringify(d));}catch(e){}}
+function planKey(){return'mjt_plan_'+dKey();}
+function savePlan(){dTouch();if(S.cur===CHARS||!S.ready)return;var d={nm:$('nm').value,id:$('id').value,el:$('el').value,co:$('co').value,deco:$('de').value,bk:$('bk').value,props:S.props,cs:S.cs,felt:S.felt,pal:S.pal,palAuto:S.palAuto,acts:ACTS,rec:S.rec,lock:S.lock};try{localStorage.setItem(planKey(),JSON.stringify(d));}catch(e){}}
 function loadPlan(){ACTS={};S.rec={};S.lock={};S.props=[];S.cs='weave';S.felt=true;S.palAuto=false;$('de').value='';$('bk').value='';$('bClr').hidden=!!S.cur;S.ready=true;if(S.cur===CHARS)return;
   var d=lsG(planKey());if(d){$('de').value=d.deco||'';$('bk').value=d.bk||'';S.props=d.props||[];if(MID[d.cs])S.cs=d.cs;S.felt=d.felt!==false;S.palAuto=!!d.palAuto;ACTS=d.acts||{};S.rec=d.rec||{};S.lock=d.lock||{};
     if(!S.cur){$('nm').value=d.nm||'';$('id').value=d.id||'';$('el').value=d.el||'';$('co').value=d.co||'';S.pal=d.pal||null;if(d.nm)S.dirtyInfo=true;}}
   else if(S.cur)CH.forEach(function(c){var a=lsG('mjt_acts_'+c[0]);if(a)ACTS[c[0]]=a;});}   /* 舊版動作(未分主題)只畀舊主題用 */
-function movePlan(id){try{var v=localStorage.getItem('mjt_plan_@new');if(v){localStorage.setItem('mjt_plan_'+id,v);localStorage.removeItem('mjt_plan_@new');}}catch(e){}}
+function movePlan(id){try{var v=localStorage.getItem(planKey());if(v){localStorage.setItem('mjt_plan_'+id,v);localStorage.removeItem(planKey());}}catch(e){}}
 function persOf(ch){var p=null;try{p=localStorage.getItem('mjt_pers_'+ch);}catch(e){}return p||PERS[ch]||'';}
 /* 叫 Gemini,回 JSON 物件;撞到限額 / 繁忙自動等一等再試 */
 function gem(prompt,temp,say){var k='',m=gmCur(),n=0;try{k=localStorage.getItem('mjt_gkey')||'';}catch(e){}
@@ -525,7 +526,7 @@ function genAll(){if(BUSY)return;if(!$('nm').value.trim()){genSay('請先打節�
 function genPart(p){if(BUSY)return;if(!$('nm').value.trim()){genSay('請先打節日名');return;}busy(true);genSay('重諗緊…');gem(planPrompt(p),1.25,genSay).then(function(o){var g=applyPlan(o,p);genSay(g.length?'✅ 已更新:'+g.join('、'):'❌ Gemini 冇回覆啱格式,再試一次');}).catch(function(e){genSay('❌ '+e.message);}).then(function(){busy(false);});}
 function rerollActs(ch,keys){if(BUSY)return;if(!keys.length){acMsg('全部都鎖住咗,解鎖先可以重諗');return;}busy(true);acMsg('Gemini 諗緊…');askActs(ch,keys,acMsg).then(function(){drawPrompts();acMsg('✅ 已更新');},function(e){acMsg('❌ '+e.message);}).then(function(){busy(false);});}
 $('bAll').onclick=genAll;$('c1').addEventListener('click',function(e){var p=e.target.dataset.part;if(p)genPart(p);});
-$('bClr').onclick=function(){if(!confirm('清空呢個新主題草稿?(已上線嘅主題唔受影響)'))return;try{localStorage.removeItem('mjt_plan_@new');}catch(e){}pickTheme('');genSay('');};
+$('bClr').onclick=function(){if(!confirm('清空呢個新主題草稿?(已上線嘅主題唔受影響)'))return;D.ready=false;dDel(dKey()).then(function(){pickTheme('');fillThemes('');dDraw();genSay('');});};
 ['de','bk'].forEach(function(k){$(k).addEventListener('input',function(){drawPrompts();savePlan();});});
 /* ---------- ☁ Cloudflare 直接出圖:工具頁 → 遊戲伺服器 /art → Workers AI(FLUX.2 klein)。Gemini 複製貼上嘅做法照舊 ----------
    中文大字唔畀 AI 寫,由 stickerText() 用字型畫上去 */
@@ -585,6 +586,45 @@ $('cfStop').onclick=function(){ART.stop=true;cfSay('cfS','等埋手頭嗰張就�
 $('bCf').onclick=function(){$('cfp').value=cfPw();$('mCf').hidden=false;$('cfpm').textContent='';};$('cfNo').onclick=function(){$('mCf').hidden=true;};
 $('cfClr').onclick=function(){try{localStorage.removeItem('mjt_cfpw');}catch(e){}$('cfp').value='';$('mCf').hidden=true;};
 $('cfOK').onclick=function(){var v=$('cfp').value.trim();if(!v)return;$('cfpm').textContent='檢查緊…';cfPost({pw:v,check:'1'}).then(function(){try{localStorage.setItem('mjt_cfpw',v);}catch(e){}$('mCf').hidden=true;},function(e){$('cfpm').textContent='❌ '+e.message;});};
+/* ---------- 📝 草稿:儲存但未發佈(IndexedDB,只喺呢部機) ----------
+   一個主題一份:已上線主題用佢個代號,新主題用 @new(未命名)或者 @d:xxx(撳過「儲存草稿」,可以有幾份)。改完自動存,發佈成功先刪。 */
+var D={db:null,list:{},ready:false,tm:0,q:Promise.resolve(),at:0,err:''};
+function dKey(){return S.cur||S.dk||'@new';}
+function dOpen(){return D.db||(D.db=new Promise(function(ok,no){var q=indexedDB.open('mjt_drafts',1);q.onupgradeneeded=function(){q.result.createObjectStore('d',{keyPath:'k'});};q.onsuccess=function(){ok(q.result);};q.onerror=function(){no(q.error);};q.onblocked=function(){no(new Error('資料庫被另一分頁鎖住'));};}));}
+function dDo(mode,f){return dOpen().then(function(db){return new Promise(function(ok,no){var t=db.transaction('d',mode),q=f(t.objectStore('d'));t.oncomplete=function(){ok(q&&q.result);};t.onerror=t.onabort=function(){no(t.error||new Error('儲存失敗'));};});});}
+function dList(){return dDo('readonly',function(o){return o.getAll();}).then(function(a){D.list={};a.forEach(function(x){D.list[x.k]={name:x.m.nm,n:Object.keys(x.files).length,at:x.at};});}).catch(function(e){D.err=e&&e.message||'唔支援';});}
+function dDirty(){return!!(Object.keys(S.files).length||S.dirtyInfo||S.removeTable||S.removeBack||S.autoDirty||S.delCh.length);}
+/* 即刻影低而家嘅狀態,之後先慢慢寫入,所以轉主題都唔會撈亂 */
+function dSnap(){var old={},m;(S.custOld||[]).forEach(function(c){old[c.id]=1;});
+  m={nm:$('nm').value,id:$('id').value,el:$('el').value,co:$('co').value,pal:S.pal,backc:S.backc||null,auto:!!S.auto,layout:S.layout||null,autoDirty:!!S.autoDirty,removeTable:!!S.removeTable,removeBack:!!S.removeBack,dirty:!!S.dirtyInfo,delCh:S.delCh,v:S.existing.v||0,add:S.cur===CHARS?S.cust.filter(function(c){return!old[c.id];}):[]};
+  return{k:dKey(),at:Date.now(),m:JSON.parse(JSON.stringify(m)),f:Object.keys(S.files).map(function(p){return[p,S.files[p].blob];})};}
+function dWrite(){clearTimeout(D.tm);D.tm=0;var x=dSnap(),keep=dDirty()||x.k.indexOf('@d:')===0;
+  if(!keep&&!D.list[x.k])return D.q;
+  return D.q=D.q.then(function(){if(!keep)return dDo('readwrite',function(o){o.delete(x.k);}).then(function(){delete D.list[x.k];});
+    return Promise.all(x.f.map(function(a){return a[1].arrayBuffer().then(function(b){return[a[0],{t:a[1].type,b:b}];});})).then(function(l){var fs={};l.forEach(function(a){fs[a[0]]=a[1];});
+      return dDo('readwrite',function(o){o.put({k:x.k,at:x.at,m:x.m,files:fs});});}).then(function(){D.list[x.k]={name:x.m.nm,n:x.f.length,at:x.at};});})
+    .then(function(){D.err='';},function(e){D.err=(e&&e.name==='QuotaExceededError')?'部機儲存空間唔夠':(e&&e.message||'儲存失敗');}).then(dDraw);}
+function dTouch(){if(!D.ready)return;clearTimeout(D.tm);D.tm=setTimeout(dWrite,700);dDraw();}
+function dFlush(){if(D.tm)dWrite();}
+function dDel(k){clearTimeout(D.tm);D.tm=0;try{if(k.charAt(0)==='@')localStorage.removeItem('mjt_plan_'+k);}catch(e){}
+  return D.q=D.q.then(function(){return dDo('readwrite',function(o){o.delete(k);});}).catch(function(){}).then(function(){delete D.list[k];});}
+function dLoad(){var k=dKey();D.ready=false;return D.q.then(function(){return D.list[k]?dDo('readonly',function(o){return o.get(k);}):null;}).catch(function(e){D.err=e&&e.message||'讀唔到草稿';D.bad=1;return null;}).then(function(x){if(dKey()!==k||D.ready)return;
+    if(x){var m=x.m,e=S.existing;D.old=!!(S.cur&&S.cur!==CHARS&&m.v&&e.v&&m.v!==e.v);
+      if(S.cur===CHARS){S.delCh=m.delCh||[];S.cust=S.cust.filter(function(c){return S.delCh.indexOf(c.id)<0;});S.delCh.forEach(function(i){delete e.chars[i];});(m.add||[]).forEach(function(c){if(!S.cust.some(function(y){return y.id===c.id;})){S.cust.push(c);e.chars[c.id]='';}});setCH();}
+      else{$('nm').value=m.nm;if(!S.cur)$('id').value=m.id;$('el').value=m.el;$('co').value=m.co;S.pal=m.pal;S.backc=m.backc;S.auto=m.auto;S.layout=m.layout;S.autoDirty=m.autoDirty;S.removeTable=m.removeTable;S.removeBack=m.removeBack;if(m.removeTable)e.table=false;if(m.removeBack)e.back=false;}
+      Object.keys(x.files).forEach(function(p){if(!S.files[p])setFile(p,new Blob([x.files[p].b],{type:x.files[p].t}));});S.dirtyInfo=m.dirty;}
+    if(!D.bad)D.ready=true;D.bad=0;if(x)drawAll();clearTimeout(D.tm);D.tm=0;if(Object.keys(S.files).length>(x?Object.keys(x.files).length:0))dTouch();dDraw();});}
+function dDraw(){var k=dKey(),x=D.list[k],b=$('dban'),sv=$('bSave'),d=dDirty();
+  sv.textContent=D.tm?'💾 儲存緊…':(x&&k!=='@new'?'✓ 草稿已存':'💾 儲存草稿');b.hidden=!(x||D.err);
+  if(!b.hidden){$('dtx').textContent=D.err?'❌ 草稿儲存唔到:'+D.err+'。閂頁前請先發佈,否則啲圖會唔見。':'📝 未發佈草稿'+(x.name?'「'+x.name+'」':'')+':'+x.n+' 張圖 · '+new Date(x.at).toLocaleString('zh-HK',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' 儲存 · 只喺呢部機,遊戲入面未有'+(D.old?'。⚠️ 存咗之後線上版有更新過,發佈前請睇清楚':'');$('dX').hidden=!x;}
+  var sig=JSON.stringify(Object.keys(D.list).map(function(q){return[q,D.list[q].name];}));if(sig!==D.sig){D.sig=sig;fillThemes($('th').value);}}
+$('bSave').onclick=function(){if(!D.ready)return;if(!S.cur&&!$('nm').value.trim()){alert('請先喺第 1 步打節日名,再儲存草稿。');return;}
+  if(!dDirty()){dDraw();alert('未有改動,唔使儲存。');return;}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  var o=dKey();if(o==='@new'){var pk=planKey();savePlan();S.dk='@d:'+Date.now().toString(36);try{var v=localStorage.getItem(pk);if(v){localStorage.setItem(planKey(),v);localStorage.removeItem(pk);}}catch(e){}var nk=S.dk;
+    dWrite().then(function(){if(D.err)return;return dDel('@new').then(function(){if(S.dk===nk)$('th').value=nk;dDraw();});});}else dWrite();};
+$('dX').onclick=function(){if(ART.on||BUSY){alert('出緊圖或者生成緊,等佢完咗先。');return;}var k=dKey();if(!confirm('捨棄呢份未發佈草稿?入面嘅新圖會刪走,救唔返。(已上線嘅嘢唔受影響)'))return;D.ready=false;dDel(k).then(function(){pickTheme(k.indexOf('@d:')===0||k==='@new'?'':k);fillThemes(S.cur||'');dDraw();});};
+window.addEventListener('pagehide',dFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)dFlush();});
 /* ---------- Token ---------- */
 $('bTok').onclick=function(){$('tok').value=S.token;$('tokm').textContent='';$('mTok').hidden=false;};$('tokNo').onclick=function(){$('mTok').hidden=true;};
 $('tokClr').onclick=function(){S.token='';try{localStorage.removeItem('mjt_token');}catch(e){}$('mTok').hidden=true;connect();};
