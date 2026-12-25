@@ -54,3 +54,9 @@
 - **牌背圖**(Gemini 出,優先過上面嘅圖案):`img/themes/<id>/back.webp`(直向 19:26,304×416),`index.json` 主題有 `back:1` + `backc`(圖嘅底色,做牌邊同側面)。提示詞要求**亮面水晶牌**質感(Sam 揀定,唔好改返平面)。工具頁 3c 上載,`backFile()` 自動裁白邊、圓角、陰影。左右家啲牌打橫,圖案用 `::before` 跟牌轉 ±90°(同花牌一致;Sam 話唔轉好怪),唔好改返企直。
 - 配色(`pal`)已寫入主題 `index.json`,由遊戲 `palVars()` 套用。
 
+## Cloudflare 直接出圖(2026.12 起,同 Gemini 並存)
+- Sam 要求:**保留 Gemini 複製貼上,同時加 Cloudflare**。工具頁牌枱 / 牌背 / 每個角色格有「☁ 出圖」,角色有「出晒未有嘅圖」。
+- 流程:`tools/theme.html` `cfGen()` → Worker `POST /art`(`server/src/art.js`)→ Workers AI FLUX.2 klein(`4b` 標準、`9b` 靚啲)。`wrangler.toml` 要有 `[ai] binding="AI"`。
+- 要輸入開新局密碼(`GAME_PW`),存每部機 `localStorage` 嘅 `mjt_cfpw`。每日點數由 `Names` Durable Object 計(key `art`),封頂 `DAY_MAX`=9900(免費額 10,000,UTC 0 點重設);失敗會退點。**唔好拎走封頂**,否則付費計劃會收錢。
+- 角色圖用原版頭像 + 開場做參考圖(細過 512×512)。**中文大字唔畀 AI 寫**,由 `stickerText()` 用 Noto Sans TC 畫。
+- 測試:`server/test/art.test.mjs`。

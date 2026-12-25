@@ -1,3 +1,4 @@
+import {DAY_MAX} from './art.js';
 const DEFAULTS=["食糊黃", "鄧俄林壯", "戴對對", "詐糊查", "街市阿岑", "放槍大王", "麻雀龔", "偷雞盧", "牌神EASON", "十三IU", "三番市", "四筒發達", "大牌檔", "拆牌專家", "SMALL黃", "一索得藍", "青衣色", "字魔是我", "大山園", "山缺一哥", "食葫蘆", "最愛碰碰車", "洗白白", "一世書家", "營家之主", "雀神", "麻雀公爵", "雞鴨湖", "門前青草地", "親一色", "亂打一TONE", "三番都唔夠", "無PIE用", "運財童子", "九萬李", "清一色雞糊", "紅鍾", "成地雀仔"];
 const DEFAULT_PH=['哈囉','鳴鳴鳴','犀利','多謝','激死','嘩','多謝晒','唔駛客氣'];
 const PH_N=8,PH_LEN=12;
@@ -27,6 +28,14 @@ export class Names{
     let uses=(await this.state.storage.get('uses'))||{};
     if(req.method==='GET')return J({names,uses,phrases:await this.phrases(),canUndo:((await this.state.storage.get('log'))||[]).length>0});
     let d;try{d=await req.json();}catch(e){return J({err:'格式錯'},400);}
+    if(new URL(req.url).pathname==='/art'){   /* 只有 worker.js 內部叫得到(公開路徑係 /names):驗密碼 + 計每日出圖點數 */
+      if(!this.env.GAME_PW)return J({err:'未設定密碼'},403);
+      if(String(d.pw||'').trim()!==String(this.env.GAME_PW).trim())return this.limited(ip,'artpw',8)?J({err:'試太多次,等一分鐘'},429):J({err:'密碼唔啱'},403);
+      const day=new Date().toISOString().slice(0,10),a=(await this.state.storage.get('art'))||{},used=a.day===day?a.used:0,c=+d.cost||0;
+      if(c>0&&used+c>DAY_MAX)return J({err:'今日免費額唔夠出呢張圖(剩 '+Math.max(0,DAY_MAX-used)+' 點,要 '+c+' 點),香港時間朝早 8 點重設',left:Math.max(0,DAY_MAX-used)},429);
+      const u=Math.max(0,used+c);if(c)await this.state.storage.put('art',{day,used:u});
+      return J({ok:true,left:Math.max(0,DAY_MAX-u)});
+    }
     const op=d&&d.op;
     if(op==='cheat'){   /* 金手指密碼:放喺 Worker secret(CHEAT_PW),唔放喺網頁,冇設就等於未啟用 */
       if(!this.env.CHEAT_PW)return J({err:'未啟用'},403);
