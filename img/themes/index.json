@@ -57,5 +57,35 @@
   "auto": 1,
   "back": 1,
   "backc": "#901416"
+ },
+ {
+  "id": "easter",
+  "chars": {
+   "salt": "avatar opening chat-0 chat-2 chat-1 zimo kong hu peng chat-3 chat-5 chat-4 chat-6 chat-7 shang lanpai fang kanzhu draw bian",
+   "cai": "avatar opening hu zimo chat-0 chat-2 chat-1 peng kong chat-3 chat-4 chat-5 chat-7 chat-6 fang draw shang lanpai kanzhu bian",
+   "peach": "avatar opening hu peng chat-0 zimo chat-2 chat-1 kong chat-3 chat-4 chat-5 chat-7 chat-6 shang fang draw kanzhu lanpai bian",
+   "kirby": "chat-0 chat-1 chat-2 chat-3 chat-6 chat-5 chat-4 chat-7 shang fang kong avatar draw kanzhu opening lanpai peng zimo bian hu",
+   "mah": "avatar",
+   "chick": "avatar"
+  },
+  "name": "復活節",
+  "elements": "彩蛋、兔仔、復活節百合、朱古力蛋、藤籃、鬱金香、小雞",
+  "colors": "粉紅色同草綠色",
+  "v": 1798614311979,
+  "table": true,
+  "back": 1,
+  "backc": "#aa3e6f",
+  "auto": 1,
+  "pal": {
+   "accent": "#9c4a6b",
+   "bg": "#fcf3f5",
+   "panel": "#fae1e6",
+   "back": "#dee7e4",
+   "rim": "#fcecd2",
+   "pattern": "stripe",
+   "motif": "rabbit",
+   "mpath": "M20 64A30 26 0 0 1 80 64A30 26 0 0 1 20 64ZM30 48C18 26 22 6 32 8C42 10 46 30 46 44ZM54 44C54 30 58 10 68 8C78 6 82 26 70 48ZM35 62A4 5 0 0 0 43 62A4 5 0 0 0 35 62ZM57 62A4 5 0 0 0 65 62A4 5 0 0 0 57 62ZM46 73A4 3 0 0 0 54 73A4 3 0 0 0 46 73Z",
+   "mo": 95
+  }
  }
 ]
