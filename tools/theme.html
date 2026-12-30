@@ -144,9 +144,10 @@ function drawPrompts(){
   $('plist').innerHTML=h;
 }
 $('ptabs').onclick=function(e){var t=e.target.closest('.tab');if(!t)return;S.ptab=t.dataset.p;[].forEach.call($('ptabs').children,function(x){x.classList.toggle('on',x===t)});drawPrompts();};
-var GM_DEF=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.5-pro','gemini-2.0-flash'];
+var GM_PRE='gemini-3.1-flash-lite';   /* 預設模型(Sam 揀定);清單冇完全同名就用同系列(例如 -preview) */
+var GM_DEF=[GM_PRE,'gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.5-pro','gemini-2.0-flash'];
 function gmList(){var l=null;try{l=JSON.parse(localStorage.getItem('mjt_gmodels')||'null');}catch(e){}return Array.isArray(l)&&l.length?l:GM_DEF;}
-function gmCur(){var m='';try{m=localStorage.getItem('mjt_gmodel')||'';}catch(e){}var l=gmList();return m&&l.indexOf(m)>=0?m:l[0];}
+function gmCur(){var m='';try{m=localStorage.getItem('mjt_gmodel2')||'';}catch(e){}var l=gmList();if(m&&l.indexOf(m)>=0)return m;return l.indexOf(GM_PRE)>=0?GM_PRE:l.filter(function(x){return x.indexOf(GM_PRE)===0;})[0]||l[0];}
 function gmOpts(){var c=gmCur();return gmList().map(function(m){return'<option'+(m===c?' selected':'')+'>'+esc(m)+'</option>'}).join('');}
 function gmRefresh(){var k='';try{k=localStorage.getItem('mjt_gkey')||'';}catch(e){}if(!k){$('mGk').hidden=false;return;}gmMsg('讀緊…',1);
   fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));return j;});})
@@ -154,7 +155,7 @@ function gmRefresh(){var k='';try{k=localStorage.getItem('mjt_gkey')||'';}catch(
     if(!l.length)throw new Error('冇搵到可用嘅文字模型');l.sort(function(a,b){return(/flash/.test(a)?0:1)-(/flash/.test(b)?0:1)||b.localeCompare(a)});try{localStorage.setItem('mjt_gmodels',JSON.stringify(l));}catch(e){}gmFill();gmMsg('✓ '+l.length+' 個模型');setTimeout(function(){gmMsg('↻ 更新清單');},3000);}).catch(function(e){gmMsg('↻ 更新清單');alert('更新模型清單失敗:'+e.message);});}
 function gmMsg(t,b){$('gmrf').textContent=t;$('gmrf').disabled=!!b;}
 function gmFill(){$('gmsel').innerHTML=gmOpts();}
-$('gmrf').onclick=gmRefresh;$('gmsel').onchange=function(){try{localStorage.setItem('mjt_gmodel',this.value);}catch(e){}};
+$('gmrf').onclick=gmRefresh;$('gmsel').onchange=function(){try{localStorage.setItem('mjt_gmodel2',this.value);}catch(e){}};
 function applyActs(raw){var m=String(raw).match(/\{[\s\S]*\}/),o=null;try{o=JSON.parse(m&&m[0]);}catch(x){}if(!o||typeof o!=='object'){acMsg('❌ 讀唔到 JSON,請成段貼入(由 { 到 })');return;}
   var n=putActs(S.ch,o,openKeys(S.ch));if(!n){acMsg('❌ 冇搵到對應嘅 key(avatar、opening…)');return;}savePlan();drawPrompts();acMsg('✅ 已套用 '+n+' 個動作');}
 function acMsg(t){var z=$('acst');if(z)z.textContent=t;}
