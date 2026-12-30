@@ -136,10 +136,10 @@ $('bPre').onclick=function(){var p=PRE[$('nm').value.trim()];if(p){$('el').value
 ['nm','el','co'].forEach(function(k){$(k).oninput=function(){if(k==='nm'&&!$('id').disabled&&!$('id').dataset.t){}drawPrompts();};});
 /* ---------- 提示詞 ---------- */
 function themeTxt(){var n=$('nm').value.trim()||'(節日名)',e=$('el').value.trim()||'(元素)',c=$('co').value.trim()||'(配色)';return{n:n,e:e,c:c};}
-function fest(t){return S.cur===CHARS?'唔加任何節日元素,保持原本日常造型':'畫成'+t.n+'節日版,只加少少服飾點綴,道具跟返動作描述,唔好每張都塞晒所有節日物件(可用元素:'+t.e+'),配色:'+t.c;}
-var REFN='附圖只用嚟參考角色樣貌,唔好照抄附圖嘅姿勢同構圖';
-function actOf(ch,k){var a=ACTS[ch]&&ACTS[ch][k],m=MEAN[k];if(a)return a+(m[1]?'。圖上配大字「'+m[1]+'」':'');
-  return '情境:'+m[0]+(m[1]?',圖上配大字「'+m[1]+'」':'')+'。具體動作、姿勢同表情由你按角色個性自由創作,唔好用最普通嘅揮手或者舉手,同其他貼紙嘅姿勢要明顯唔同';}
+function fest(t){return S.cur===CHARS?'唔加任何節日元素,保持原本日常造型':'畫成'+t.n+'節日版,只加少少服飾點綴,道具跟返動作描述;動作有提到麻雀牌,就要畫得大同清楚,唔好俾節日物件遮住或者取代;唔好每張都塞晒所有節日物件(可用元素:'+t.e+'),配色:'+t.c;}
+var REFN='附圖只用嚟參考角色樣貌同麻雀牌嘅畫法(白色牌面、綠色牌背),唔好照抄附圖嘅姿勢同構圖';
+function actOf(ch,k){var a=ACTS[ch]&&ACTS[ch][k],m=MEAN[k],tl=tileOf(ch,k);tl=tl?'。一定要見到麻雀牌:'+tl:'';if(a)return a+(hasTile(a)?'':tl)+(m[1]?'。圖上配大字「'+m[1]+'」':'');
+  return '情境:'+m[0]+(m[1]?',圖上配大字「'+m[1]+'」':'')+tl+'。具體動作、姿勢同表情由你按角色個性自由創作,唔好用最普通嘅揮手或者舉手,同其他貼紙嘅姿勢要明顯唔同';}
 function chName(c){var x=CH.filter(function(x){return x[0]===c})[0];return x?x[1]:c;}
 /* 一張拼貼一行:[由, 到, 行, 列] */
 var SHEETS=[[0,6,2,3],[6,12,2,3],[12,20,2,4]];
@@ -497,6 +497,21 @@ var CAM=['低角度仰視,顯得好巨大','高角度俯視,顯得好細隻','�
 var FX=['爆炸氣流','汗珠四濺','火焰氣場','漫畫速度線','地面裂開','閃光同星星','烏雲同細雨','頭頂冒煙','回聲音波','花瓣或者碎紙飛散','漩渦眼同暈浪星','聚光燈'];
 var MOOD={opening:'g',zimo:'g',hu:'g',peng:'g',kong:'g',shang:'g',fang:'b',draw:'n',lanpai:'b',kanzhu:'n',bian:'n','chat-0':'g','chat-1':'b','chat-2':'g','chat-3':'g','chat-4':'b','chat-5':'n','chat-6':'g','chat-7':'g'};
 var BUSY=false;
+/* 麻雀元素:打牌動作每格必有,要啱返嗰格情境;唔同角色派唔同款。聊天貼紙只有三格有 */
+var TILE={opening:['推開一道砌好嘅牌牆','兩粒骰仔喺牌牆前面彈起','成副麻雀牌由盒入面倒出嚟','張開雙手喺枱面洗緊一大堆牌','企喺四道牌牆中間'],
+zimo:['將啱啱摸到嗰隻「發」牌高高舉起','手指摸住牌面,隻牌發晒光','由牌牆尾抽出一隻發光嘅牌','將摸到嗰隻牌「啪」一聲拍落枱,自己手牌全部推低','拋起摸到嗰隻「中」牌再接住'],
+hu:['面前成排手牌向前推低,牌面全開','成排牌好似骨牌咁順住冧低','周圍飛滿麻雀牌','坐喺一座麻雀牌山上面','一手撥開成排牌,露出三隻「發」'],
+peng:['三隻一樣嘅「發」牌撞埋一齊','雙手夾住三隻一樣嘅「中」牌','手上兩隻牌撞向枱面同款嗰隻','三隻一樣嘅筒子牌拍落枱,枱面震起','飛身搶住枱面隻牌,手上揸住同款兩隻'],
+kong:['四隻一樣嘅「發」牌疊成一座塔','四隻一樣嘅「中」牌一字排開','托起四隻一樣嘅大牌','四隻一樣嘅牌插落枱面好似一道牆','將第四隻同款牌撻落另外三隻隔籬'],
+shang:['左邊有隻手遞緊隻牌過嚟','伸手接住由左邊飛過嚟嘅牌','手上兩隻連號牌中間留咗個空位,等緊嗰隻','雙手捧住啱啱收到嘅牌,錫落去','眼定定望住左邊推過嚟嗰隻牌'],
+fang:['啱啱打出嗰隻「中」牌喺枱面冒煙','想伸手攞返打咗出去嗰隻牌,但已經太遲','打出嗰隻牌裂開兩邊','俾自己打出嗰隻大牌壓住','手牌跌到周圍都係'],
+draw:['將枱面啲牌掃埋一堆','將麻雀牌逐隻執返入盒','枕住一堆牌','牌牆已經摸清光,得返幾隻牌散喺枱面','揹住一袋麻雀牌走人'],
+lanpai:['望住面前一排亂七八糟、完全唔成對嘅牌','手上隻「北」牌同其他牌完全唔夾','俾一堆冇用嘅牌埋住','揭開隻牌原來又係廢牌','成排手牌東歪西倒,冇兩隻係一樣'],
+kanzhu:['匿喺自己成排企直嘅牌後面偷望','用身體遮實自己啲牌','將一排牌當盾牌擋喺前面','望住枱面啱啱打出嗰隻牌','攬實自己啲牌唔俾人睇'],
+bian:['左右手各揸一隻牌,望嚟望去','面前一排牌,其中兩隻抽高咗少少','咬住隻牌諗嘢','用手指逐隻牌點過去','兩隻牌喺頭頂轉嚟轉去'],
+'chat-2':['旁邊有隻牌好似獎牌咁發光','一疊牌砌到好高都冇冧','指尖轉住一隻麻雀牌'],'chat-4':['一掌拍落枱,啲牌全部彈起','揸住隻牌揸到裂開','周圍啲牌震到東歪西倒'],'chat-5':['手上隻牌嚇到甩手飛起','望住隻牌,眼都凸埋','成排牌嚇到冧晒']};
+function hasTile(x){return/牌|骰/.test(x||'');}
+function tileOf(ch,k){var l=TILE[k],r=(S.rec[ch]||{})[k];if(!l)return'';if(r&&r.t)return r.t;var i=0;CH.forEach(function(c,n){if(c[0]===ch)i=n;});return l[i%l.length];}
 function pick(a){return a[Math.random()*a.length|0];}
 function lsG(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function planKey(){return'mjt_plan_'+dKey();}
@@ -542,10 +557,11 @@ function makeRec(ch,keys){var R=S.rec[ch]=S.rec[ch]||{},prev={};keys.forEach(fun
   function least(list,f){var u=used(f),c=function(x){return u.filter(function(y){return y===x;}).length;},m=Math.min.apply(null,list.map(c));return pick(list.filter(function(x){return c(x)===m;}));}
   keys.forEach(function(k){var others=Object.keys(S.rec).filter(function(c){return c!==ch&&S.rec[c][k];}).map(function(c){return S.rec[c][k].p;}),u=used('p'),mood=MOOD[k],pool=k==='avatar'?HEAD:POSE.filter(function(p){return p[0]===mood||p[0]==='n'||mood==='n';}).map(function(p){return p[1];});
     var a=pool.filter(function(p){return u.indexOf(p)<0&&p!==prev[k];});if(!a.length)a=pool;var b=a.filter(function(p){return others.indexOf(p)<0;});
-    R[k]={p:pick(b.length?b:a),c:k==='avatar'?'正面大頭':least(CAM,'c'),x:props.length&&n%5<3?'道具:'+least(props,'x0'):'唔用節日道具,特效:'+least(FX,'x0')};R[k].x0=R[k].x.replace(/^.*:/,'');n++;});}
+    var tl=TILE[k],ot=Object.keys(S.rec).map(function(c){return c!==ch&&S.rec[c][k]&&S.rec[c][k].t;}),fr=tl&&tl.filter(function(z){return ot.indexOf(z)<0;});
+    R[k]={t:tl?pick(fr.length?fr:tl):'',p:pick(b.length?b:a),c:k==='avatar'?'正面大頭':least(CAM,'c'),x:props.length&&(tl?n%2===0:n%5<3)?'道具:'+least(props,'x0'):'唔用節日道具,特效:'+least(FX,'x0')};R[k].x0=R[k].x.replace(/^.*:/,'');n++;});}
 function oldActs(ch){var l=[],me=planKey();function add(a,skip){Object.keys(a||{}).forEach(function(k){if(typeof a[k]==='string'&&!skip)l.push(a[k]);});}
   CH.forEach(function(c){if(c[0]!==ch)add(ACTS[c[0]]);});try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('mjt_plan_')===0&&k!==me){var d=lsG(k);add(d&&d.acts&&d.acts[ch]);}}}catch(e){}add(lsG('mjt_acts_'+ch));return l;}
-function grams(s){var z=themeTxt().n;s=String(s).split(z).join('');CH.forEach(function(c){s=s.split(c[1]).join('');});CAM.forEach(function(c){c.split(',').forEach(function(q){s=s.split(q).join('');});});s=s.replace(/[^\u4e00-\u9fffa-z0-9]/gi,'');var g={},i;for(i=0;i<s.length-1;i++)g[s.substr(i,2)]=1;return g;}
+function grams(s){var z=themeTxt().n;s=String(s).replace(/麻雀牌?|骰仔/g,'');s=String(s).split(z).join('');CH.forEach(function(c){s=s.split(c[1]).join('');});CAM.forEach(function(c){c.split(',').forEach(function(q){s=s.split(q).join('');});});s=s.replace(/[^\u4e00-\u9fffa-z0-9]/gi,'');var g={},i;for(i=0;i<s.length-1;i++)g[s.substr(i,2)]=1;return g;}
 function sim(a,b){var A=grams(a),B=grams(b),x=Object.keys(A),y=Object.keys(B).length,n=x.filter(function(k){return B[k];}).length;return x.length+y?2*n/(x.length+y):0;}
 var SIM=.42;
 /* 同邊個似:同角色其他格、其他角色同一主題 */
@@ -553,12 +569,12 @@ function dupOf(ch,k){var a=ACTS[ch]&&ACTS[ch][k],r='',m=SIM;if(!a)return'';CH.fo
 function openKeys(ch){var L=S.lock[ch]||{};return SL.map(function(s){return s[0];}).filter(function(k){return!L[k];});}
 function actPrompt(ch,keys){var t=themeTxt(),R=S.rec[ch]||{};if(keys.some(function(k){return!R[k];})){makeRec(ch,keys);R=S.rec[ch];}
   var own=SL.filter(function(s){return keys.indexOf(s[0])<0&&ACTS[ch]&&ACTS[ch][s[0]];}).map(function(s){return ACTS[ch][s[0]];}),old=own.concat(oldActs(ch)).map(function(x){return x.slice(0,26);}).slice(0,60);
-  return'你係貼紙動作導演,為香港麻雀手遊角色「'+chName(ch)+'」設計貼紙動作。\n角色性格:'+(persOf(ch)||'由你按角色名發揮')+'\n節日主題:'+t.n+';配色:'+t.c+'\n\n每格已經派咗「姿勢、鏡頭、道具/特效」。請將佢哋融合成一個有小故事嘅瞬間,每格 30–55 字。規則:\n1) 一定要用派咗嗰個姿勢同道具/特效,可以按角色身形調整,但唔好轉返做企喺度揮手、舉手、叉腰或者豎拇指\n2) 要睇得出嗰格嘅情境同情緒,而且只有呢個角色先會咁做\n3) 每格嘅表情都要唔同,講清楚眼同口\n4) 每格開頭同句式都唔好一樣\n5) 道具只出現喺派咗佢嘅嗰格\n6) 只寫動作、表情、鏡頭、道具;唔好寫畫風、唔好寫圖上文字\n\n格仔:\n'+keys.map(function(k){var r=R[k];return k+':情境='+MEAN[k][0]+(MEAN[k][1]?'(配字「'+MEAN[k][1]+'」)':'')+'|姿勢='+r.p+'|鏡頭='+r.c+'|'+r.x;}).join('\n')+(old.length?'\n\n以下係已經用過嘅動作,唔好寫得似:\n- '+old.join('\n- '):'')+'\n\n只回覆一個 JSON 物件,key 用每格開頭嘅英文名('+keys.join('、')+'),value 係嗰格嘅描述。';}
+  return'你係貼紙動作導演,為香港麻雀手遊角色「'+chName(ch)+'」設計貼紙動作。\n角色性格:'+(persOf(ch)||'由你按角色名發揮')+'\n節日主題:'+t.n+';配色:'+t.c+'\n\n每格已經派咗「姿勢、鏡頭、道具/特效」,有啲仲有「麻雀」元素。請將佢哋融合成一個有小故事嘅瞬間,每格 30–55 字。規則:\n1) 一定要用派咗嗰個姿勢同道具/特效,可以按角色身形調整,但唔好轉返做企喺度揮手、舉手、叉腰或者豎拇指\n2) 要睇得出嗰格嘅情境同情緒,而且只有呢個角色先會咁做\n3) 每格嘅表情都要唔同,講清楚眼同口\n4) 每格開頭同句式都唔好一樣\n5) 節日道具只出現喺派咗佢嘅嗰格\n6) 呢個係麻雀遊戲:有派「麻雀」嘅格,麻雀元素一定要寫入去,而且要做主角,描述入面要有「牌」或者「骰仔」;節日道具只做細細件嘅襯托。姿勢提到道具或者大嘢時,可以直接用麻雀牌(例如巨型麻雀牌)\n7) 只寫動作、表情、鏡頭、道具;唔好寫畫風、唔好寫圖上文字\n\n格仔:\n'+keys.map(function(k){var r=R[k];return k+':情境='+MEAN[k][0]+(MEAN[k][1]?'(配字「'+MEAN[k][1]+'」)':'')+'|姿勢='+r.p+'|鏡頭='+r.c+(r.t?'|麻雀='+r.t:'')+'|'+r.x;}).join('\n')+(old.length?'\n\n以下係已經用過嘅動作,唔好寫得似:\n- '+old.join('\n- '):'')+'\n\n只回覆一個 JSON 物件,key 用每格開頭嘅英文名('+keys.join('、')+'),value 係嗰格嘅描述。';}
 function putActs(ch,o,keys){var n=0;ACTS[ch]=ACTS[ch]||{};keys.forEach(function(k){var v=str(o[k],160).replace(/[。.]+$/,'');if(v){ACTS[ch][k]=v;n++;}});return n;}
 function askActs(ch,keys,say){if(!keys.length)return Promise.resolve(0);makeRec(ch,keys);
   return gem(actPrompt(ch,keys),1.15,say).then(function(o){var n=putActs(ch,o,keys);if(!n)throw new Error('Gemini 冇回覆啱格式嘅動作');
-    var hist=oldActs(ch),bad=keys.filter(function(k){var a=o[k];return!str(a,160)||dupOf(ch,k)||hist.some(function(h){return sim(a,h)>=SIM;});});
-    if(!bad.length)return n;if(say)say(chName(ch)+':有 '+bad.length+' 個似得滯,重諗緊…');makeRec(ch,bad);
+    var hist=oldActs(ch),bad=keys.filter(function(k){var a=o[k];return!str(a,160)||(TILE[k]&&!hasTile(a))||dupOf(ch,k)||hist.some(function(h){return sim(a,h)>=SIM;});});
+    if(!bad.length)return n;if(say)say(chName(ch)+':有 '+bad.length+' 個似得滯或者漏咗麻雀牌,重諗緊…');makeRec(ch,bad);
     return gem(actPrompt(ch,bad),1.25,say).then(function(p){putActs(ch,p,bad);return n;},function(){return n;});})   /* 第二轉失敗就保留第一轉 */
   .then(function(n){savePlan();return n;});}
 function busy(on){BUSY=on;['bAll','th'].forEach(function(i){$(i).disabled=on;});[].forEach.call(document.querySelectorAll('.rr'),function(b){b.disabled=on;});}
