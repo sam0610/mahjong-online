@@ -54,14 +54,10 @@
 - **牌背圖**(Gemini 出,優先過上面嘅圖案):`img/themes/<id>/back.webp`(直向 19:26,304×416),`index.json` 主題有 `back:1` + `backc`(圖嘅底色,做牌邊同側面)。提示詞要求**亮面水晶牌**質感(Sam 揀定,唔好改返平面)。工具頁 3c 上載,`backFile()` 自動裁白邊、圓角、陰影。左右家啲牌打橫,圖案用 `::before` 跟牌轉 ±90°(同花牌一致;Sam 話唔轉好怪),唔好改返企直。
 - 配色(`pal`)已寫入主題 `index.json`,由遊戲 `palVars()` 套用。
 
-## Cloudflare 直接出圖(2026.12 起,同 Gemini 並存)
-- Sam 要求:**保留 Gemini 複製貼上,同時加 Cloudflare**。工具頁牌枱 / 牌背 / 每個角色格有「☁ 出圖」,角色有「出晒未有嘅圖」。
-- 流程:`tools/theme.html` `cfGen()` → Worker `POST /art`(`server/src/art.js`)→ Workers AI FLUX.2 klein(`4b` 標準、`9b` 靚啲)。`wrangler.toml` 要有 `[ai] binding="AI"`。
-- 要輸入開新局密碼(`GAME_PW`),存每部機 `localStorage` 嘅 `mjt_cfpw`。每日點數由 `Names` Durable Object 計(key `art`),封頂 `DAY_MAX`=9900(免費額 10,000,UTC 0 點重設);失敗會退點。**唔好拎走封頂**,否則付費計劃會收錢。
-- 角色圖用原版頭像 + 開場做參考圖(細過 512×512)。**中文大字唔畀 AI 寫**,由 `stickerText()` 用 Noto Sans TC 畫。
-- 測試:`server/test/art.test.mjs`。
-
 ## 工具頁草稿:儲存但未發佈(2026.12 起)
 - 圖同設定改完約 0.7 秒自動存入瀏覽器 IndexedDB(`mjt_drafts`),「💾 儲存草稿」即刻存;**只喺嗰部機**,唔會上 repo,遊戲睇唔到。Submit 成功先刪草稿,失敗會保留。
 - 每個主題一份(`dKey()`):已上線用代號、自訂角色用 `@chars`、新主題用 `@new`;新主題撳「儲存草稿」會變 `@d:xxx`,可以幾份並存,喺下拉選單揀。文字 / 動作照舊喺 `localStorage` 嘅 `mjt_plan_<key>`。
 - 轉主題前 `dFlush()`,讀緊草稿時 `D.ready=false` 唔准寫,免得空白狀態蓋咗草稿。加新狀態(`S.xxx`)要發佈嘅話,記得加入 `dSnap()` 同 `dLoad()`。
+
+## 出圖方法
+- **只用 Gemini 複製貼上 / 拖圖**。Cloudflare Workers AI 直接出圖(工具頁 ☁ 掣 + Worker `/art`)2026.12.25 加過,2026.12.30 由 Sam 要求移除;要翻查就睇 commit `b119d6a`。唔好未問就加返。

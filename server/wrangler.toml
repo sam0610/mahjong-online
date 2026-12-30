@@ -2,9 +2,6 @@ name = "mahjong-room"
 main = "src/worker.js"
 compatibility_date = "2025-01-01"
 
-[ai]
-binding = "AI"
-
 [observability]
 enabled = true
 
